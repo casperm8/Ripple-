@@ -1,22 +1,31 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Referral Hub API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: users
+    description: User profile and limits
+  - name: codes
+    description: Referral and affiliate code operations
+  - name: claims
+    description: Code claim operations
+  - name: subscription
+    description: Subscription and billing
+  - name: stats
+    description: App-wide statistics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +33,260 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /users/me:
+    get:
+      operationId: getMe
+      tags: [users]
+      summary: Get current user profile with tier and limits
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Unauthorized
+
+  /users/me/codes:
+    get:
+      operationId: getMyCodes
+      tags: [users]
+      summary: Get codes posted by the current user
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: User's posted codes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CodesPage"
+        "401":
+          description: Unauthorized
+
+  /users/me/claims:
+    get:
+      operationId: getMyClaims
+      tags: [users]
+      summary: Get codes claimed by the current user
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: User's claimed codes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClaimsPage"
+        "401":
+          description: Unauthorized
+
+  /codes:
+    get:
+      operationId: listCodes
+      tags: [codes]
+      summary: List available referral and affiliate codes
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Paginated list of codes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CodesPage"
+
+    post:
+      operationId: createCode
+      tags: [codes]
+      summary: Post a new referral or affiliate code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CodeInput"
+      responses:
+        "201":
+          description: Code created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Code"
+        "400":
+          description: Validation error or weekly limit reached
+        "401":
+          description: Unauthorized
+
+  /codes/{id}:
+    get:
+      operationId: getCode
+      tags: [codes]
+      summary: Get a specific code (without revealing the code value)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Code details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Code"
+        "404":
+          description: Not found
+
+    delete:
+      operationId: deleteCode
+      tags: [codes]
+      summary: Delete a code posted by the current user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          description: Unauthorized
+        "403":
+          description: Not owner
+        "404":
+          description: Not found
+
+  /codes/{id}/claim:
+    post:
+      operationId: claimCode
+      tags: [claims]
+      summary: Claim a code to reveal its value
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Code claimed, value revealed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClaimResult"
+        "400":
+          description: Already claimed, limit reached, or daily request cap hit
+        "401":
+          description: Unauthorized
+        "404":
+          description: Not found
+        "410":
+          description: Code fully claimed (no slots remaining)
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [stats]
+      summary: Get app-wide stats (total codes, top categories, recent activity)
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppStats"
+
+  /subscription/checkout:
+    post:
+      operationId: createCheckout
+      tags: [subscription]
+      summary: Create a Stripe checkout session for Pro upgrade
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckoutInput"
+      responses:
+        "200":
+          description: Checkout session URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutSession"
+        "401":
+          description: Unauthorized
+
+  /subscription/portal:
+    post:
+      operationId: createBillingPortal
+      tags: [subscription]
+      summary: Create a Stripe billing portal session
+      responses:
+        "200":
+          description: Billing portal URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingPortal"
+        "401":
+          description: Unauthorized
+
+  /subscription/plans:
+    get:
+      operationId: getPlans
+      tags: [subscription]
+      summary: Get available subscription plans and pricing
+      responses:
+        "200":
+          description: Plans list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Plan"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +297,285 @@ components:
       required:
         - status
 
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: string
+        clerkId:
+          type: string
+        email:
+          type: string
+        tier:
+          type: string
+          enum: [free, pro]
+        stripeCustomerId:
+          type: ["string", "null"]
+        stripeSubscriptionId:
+          type: ["string", "null"]
+        codesPostedThisWeek:
+          type: integer
+        requestsToday:
+          type: integer
+        dailyRequestLimit:
+          type: ["integer", "null"]
+        weeklyPostLimit:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - clerkId
+        - email
+        - tier
+        - stripeCustomerId
+        - stripeSubscriptionId
+        - codesPostedThisWeek
+        - requestsToday
+        - dailyRequestLimit
+        - weeklyPostLimit
+        - createdAt
+
+    Code:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        maxClaims:
+          type: integer
+        claimCount:
+          type: integer
+        isExpired:
+          type: boolean
+        expiresAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        posterName:
+          type: string
+        isClaimedByMe:
+          type: boolean
+        isMine:
+          type: boolean
+      required:
+        - id
+        - userId
+        - title
+        - description
+        - category
+        - maxClaims
+        - claimCount
+        - isExpired
+        - expiresAt
+        - createdAt
+        - posterName
+        - isClaimedByMe
+        - isMine
+
+    CodeInput:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+        code:
+          type: string
+          minLength: 1
+          maxLength: 100
+        category:
+          type: string
+        maxClaims:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        expiresAt:
+          type: ["string", "null"]
+      required:
+        - title
+        - description
+        - code
+        - category
+        - maxClaims
+
+    ClaimResult:
+      type: object
+      properties:
+        codeId:
+          type: integer
+        code:
+          type: string
+        title:
+          type: string
+        claimedAt:
+          type: string
+      required:
+        - codeId
+        - code
+        - title
+        - claimedAt
+
+    CodesPage:
+      type: object
+      properties:
+        codes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Code"
+        total:
+          type: integer
+        page:
+          type: integer
+        totalPages:
+          type: integer
+      required:
+        - codes
+        - total
+        - page
+        - totalPages
+
+    ClaimRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        codeId:
+          type: integer
+        codeTitle:
+          type: string
+        code:
+          type: string
+        category:
+          type: string
+        claimedAt:
+          type: string
+      required:
+        - id
+        - codeId
+        - codeTitle
+        - code
+        - category
+        - claimedAt
+
+    ClaimsPage:
+      type: object
+      properties:
+        claims:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClaimRecord"
+        total:
+          type: integer
+        page:
+          type: integer
+        totalPages:
+          type: integer
+      required:
+        - claims
+        - total
+        - page
+        - totalPages
+
+    AppStats:
+      type: object
+      properties:
+        totalCodes:
+          type: integer
+        totalClaims:
+          type: integer
+        topCategories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryStat"
+        recentCodes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Code"
+      required:
+        - totalCodes
+        - totalClaims
+        - topCategories
+        - recentCodes
+
+    CategoryStat:
+      type: object
+      properties:
+        category:
+          type: string
+        count:
+          type: integer
+      required:
+        - category
+        - count
+
+    CheckoutInput:
+      type: object
+      properties:
+        priceId:
+          type: string
+        successUrl:
+          type: string
+        cancelUrl:
+          type: string
+      required:
+        - priceId
+        - successUrl
+        - cancelUrl
+
+    CheckoutSession:
+      type: object
+      properties:
+        url:
+          type: string
+      required:
+        - url
+
+    BillingPortal:
+      type: object
+      properties:
+        url:
+          type: string
+      required:
+        - url
+
+    Plan:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        priceId:
+          type: string
+        amount:
+          type: integer
+        currency:
+          type: string
+        interval:
+          type: string
+        features:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - name
+        - description
+        - priceId
+        - amount
+        - currency
+        - interval
+        - features
