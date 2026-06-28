@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/referral-hub-mobile/"
+title = "Referral Hub Mobile"
+version = "1.0.0"
+id = "artifacts/referral-hub-mobile"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+name = "expo"
+paths = [ "/referral-hub-mobile/" ]
+localPort = 24588
+
+[services.development]
+run = "pnpm --filter @workspace/referral-hub-mobile run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/referral-hub-mobile", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/referral-hub-mobile", "run", "serve" ]
+
+[services.env]
+PORT = "24588"
+BASE_PATH = "/referral-hub-mobile/"

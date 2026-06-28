@@ -1,0 +1,14 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "k1zWUL0cZ6jYHTj0k1emu"
+uri = "file://artifacts/referral-hub-mobile/assets/images/icon.png"
+type = "image"
+title = "referral hub mobile icon"
+
+[[generated]]
+id = "9o2ace873db2AAxfPZVkM"
+uri = "file://artifacts/referral-hub-mobile/assets/images/splash-icon.png"
+type = "image"
+title = "referral hub splash"
