@@ -1,7 +1,7 @@
-import { useOAuth, useSignIn, useSignUp } from "@clerk/clerk-expo";
+import { useSSO, useSignIn, useSignUp } from "@clerk/expo";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import * as Linking from "expo-linking";
+import * as AuthSession from "expo-auth-session";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
@@ -55,8 +55,7 @@ export default function SignInScreen() {
   const insets = useSafeAreaInsets();
   const { signIn, setActive: setSignInActive, isLoaded: siLoaded } = useSignIn();
   const { signUp, setActive: setSuActive, isLoaded: suLoaded } = useSignUp();
-  const { startOAuthFlow: startGoogleFlow } = useOAuth({ strategy: "oauth_google" });
-  const { startOAuthFlow: startAppleFlow } = useOAuth({ strategy: "oauth_apple" });
+  const { startSSOFlow } = useSSO();
 
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
@@ -73,15 +72,16 @@ export default function SignInScreen() {
   const anyLoading = loading || googleLoading || appleLoading;
 
   const handleOAuth = async (
-    startFlow: typeof startGoogleFlow,
+    strategy: "oauth_google" | "oauth_apple",
     setOAuthLoading: (v: boolean) => void,
     label: string,
   ) => {
     setOAuthLoading(true);
     setError("");
     try {
-      const { createdSessionId, setActive } = await startFlow({
-        redirectUrl: Linking.createURL("/", { scheme: "referral-hub-mobile" }),
+      const { createdSessionId, setActive } = await startSSOFlow({
+        strategy,
+        redirectUrl: AuthSession.makeRedirectUri(),
       });
       if (createdSessionId && setActive) {
         await setActive({ session: createdSessionId });
@@ -207,7 +207,7 @@ export default function SignInScreen() {
                   styles.oauthBtn,
                   { borderColor: colors.border, backgroundColor: colors.card, opacity: pressed || googleLoading ? 0.7 : 1 },
                 ]}
-                onPress={() => handleOAuth(startGoogleFlow, setGoogleLoading, "Google")}
+                onPress={() => handleOAuth("oauth_google", setGoogleLoading, "Google")}
                 disabled={anyLoading}
               >
                 {googleLoading ? (
@@ -227,7 +227,7 @@ export default function SignInScreen() {
                   styles.appleBtn,
                   { opacity: pressed || appleLoading ? 0.85 : 1 },
                 ]}
-                onPress={() => handleOAuth(startAppleFlow, setAppleLoading, "Apple")}
+                onPress={() => handleOAuth("oauth_apple", setAppleLoading, "Apple")}
                 disabled={anyLoading}
               >
                 {appleLoading ? (

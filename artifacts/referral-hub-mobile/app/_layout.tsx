@@ -5,8 +5,8 @@ import {
   Inter_700Bold,
   useFonts,
 } from "@expo-google-fonts/inter";
-import { ClerkLoaded, ClerkProvider, useAuth } from "@clerk/clerk-expo";
-import * as SecureStore from "expo-secure-store";
+import { ClerkLoaded, ClerkProvider, useAuth } from "@clerk/expo";
+import { tokenCache } from "@clerk/expo/token-cache";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -33,29 +33,7 @@ const queryClient = new QueryClient({
   },
 });
 
-// Token cache for Clerk (uses expo-secure-store on native, memory on web)
-const tokenCache =
-  Platform.OS !== "web"
-    ? {
-        async getToken(key: string) {
-          try {
-            return await SecureStore.getItemAsync(key);
-          } catch {
-            return null;
-          }
-        },
-        async saveToken(key: string, value: string) {
-          try {
-            await SecureStore.setItemAsync(key, value);
-          } catch {}
-        },
-        async clearToken(key: string) {
-          try {
-            await SecureStore.deleteItemAsync(key);
-          } catch {}
-        },
-      }
-    : undefined;
+const proxyUrl = process.env.EXPO_PUBLIC_CLERK_PROXY_URL || undefined;
 
 // Sets up the auth token getter for API calls whenever auth state changes
 function AuthTokenSetter() {
@@ -112,7 +90,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <ErrorBoundary>
-        <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
+        <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache} proxyUrl={proxyUrl}>
           <ClerkLoaded>
             <QueryClientProvider client={queryClient}>
               <GestureHandlerRootView style={{ flex: 1 }}>
