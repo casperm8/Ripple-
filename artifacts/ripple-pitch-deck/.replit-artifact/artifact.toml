@@ -1,0 +1,31 @@
+kind = "slides"
+previewPath = "/ripple-pitch-deck/"
+title = "Ripple Rebrand Pitch Deck"
+version = "1.0.0"
+id = "artifacts/ripple-pitch-deck"
+router = "path"
+
+[[integratedSkills]]
+name = "slides"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/ripple-pitch-deck/" ]
+localPort = 18690
+
+[services.development]
+run = "pnpm --filter @workspace/ripple-pitch-deck run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/ripple-pitch-deck", "run", "build" ]
+publicDir = "artifacts/ripple-pitch-deck/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18690"
+BASE_PATH = "/ripple-pitch-deck/"

@@ -1,5 +1,4 @@
 uploads = []
-outputs = []
 
 [[generated]]
 id = "k1zWUL0cZ6jYHTj0k1emu"
@@ -12,3 +11,9 @@ id = "9o2ace873db2AAxfPZVkM"
 uri = "file://artifacts/referral-hub-mobile/assets/images/splash-icon.png"
 type = "image"
 title = "referral hub splash"
+
+[[outputs]]
+id = "1AxyuPleyUYgaLo1F0G16"
+uri = "file://.local/outputs/Ripple-Rebrand-Pitch-Deck.pptx"
+type = "slides"
+title = "Ripple Rebrand Pitch Deck (PPTX)"

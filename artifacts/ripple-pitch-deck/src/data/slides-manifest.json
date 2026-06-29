@@ -1,0 +1,82 @@
+[
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567801",
+    "position": 1,
+    "filepath": "src/pages/slides/Slide01Title.tsx",
+    "title": "Ripple — A New Name, A Shared Identity",
+    "description": "Title slide: hero brand statement with ripple wave motif on deep blue gradient.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567802",
+    "position": 2,
+    "filepath": "src/pages/slides/Slide02Before.tsx",
+    "title": "Before the Rebrand",
+    "description": "What wasn't working: forgettable name, no visual identity, tone mismatch.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567803",
+    "position": 3,
+    "filepath": "src/pages/slides/Slide03WhyRipple.tsx",
+    "title": "Why Ripple",
+    "description": "Naming rationale: one share spreads, community at the core, short and ownable.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567804",
+    "position": 4,
+    "filepath": "src/pages/slides/Slide04ColorSystem.tsx",
+    "title": "Color System",
+    "description": "Full palette: sky blue primary, orange accent, light tinted background, dark navy text.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567805",
+    "position": 5,
+    "filepath": "src/pages/slides/Slide05TypeSystem.tsx",
+    "title": "Type System",
+    "description": "Nunito 800 display + Inter body with full type specimen hierarchy.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567806",
+    "position": 6,
+    "filepath": "src/pages/slides/Slide06LogoConcepts.tsx",
+    "title": "Logo Concepts",
+    "description": "Four logo variants: wordmark, icon mark, app icon, dark/reversed.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567807",
+    "position": 7,
+    "filepath": "src/pages/slides/Slide07BrandInAction.tsx",
+    "title": "Brand in Action",
+    "description": "Ripple across three surfaces: mobile feed, share card, and app store listing.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567808",
+    "position": 8,
+    "filepath": "src/pages/slides/Slide08VoiceTone.tsx",
+    "title": "Voice & Tone",
+    "description": "Brand personality and do/don't copy examples — friend-like, community-first, direct.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567809",
+    "position": 9,
+    "filepath": "src/pages/slides/Slide09Accessibility.tsx",
+    "title": "Accessibility Commitments",
+    "description": "WCAG AA standards: 4.5:1 contrast, 48px touch targets, accessible primary color.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567810",
+    "position": 10,
+    "filepath": "src/pages/slides/Slide10Roadmap.tsx",
+    "title": "What's Ahead",
+    "description": "Three-phase roadmap: brand rollout, partner co-branding kit, creator program.",
+    "speakerNotes": ""
+  }
+]
