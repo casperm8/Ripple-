@@ -56,7 +56,7 @@
     "zod-validation-error": "^3.4.0"
   },
   "dependencies": {
-    "@clerk/clerk-expo": "^2.13.0",
+    "@clerk/clerk-expo": "^2.19.36",
     "expo-auth-session": "^7.0.11",
     "expo-secure-store": "~15.0.8"
   }
