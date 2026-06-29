@@ -1,5 +1,5 @@
 import { useOAuth, useSignIn, useSignUp } from "@clerk/clerk-expo";
-import { Feather } from "@expo/vector-icons";
+import { Feather, Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import * as Linking from "expo-linking";
 import { LinearGradient } from "expo-linear-gradient";
@@ -55,7 +55,8 @@ export default function SignInScreen() {
   const insets = useSafeAreaInsets();
   const { signIn, setActive: setSignInActive, isLoaded: siLoaded } = useSignIn();
   const { signUp, setActive: setSuActive, isLoaded: suLoaded } = useSignUp();
-  const { startOAuthFlow } = useOAuth({ strategy: "oauth_google" });
+  const { startOAuthFlow: startGoogleFlow } = useOAuth({ strategy: "oauth_google" });
+  const { startOAuthFlow: startAppleFlow } = useOAuth({ strategy: "oauth_apple" });
 
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
@@ -64,16 +65,22 @@ export default function SignInScreen() {
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [appleLoading, setAppleLoading] = useState(false);
   const [error, setError] = useState("");
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const botPad = Platform.OS === "web" ? 34 : insets.bottom;
+  const anyLoading = loading || googleLoading || appleLoading;
 
-  const onGoogleSignIn = async () => {
-    setGoogleLoading(true);
+  const handleOAuth = async (
+    startFlow: typeof startGoogleFlow,
+    setOAuthLoading: (v: boolean) => void,
+    label: string,
+  ) => {
+    setOAuthLoading(true);
     setError("");
     try {
-      const { createdSessionId, setActive } = await startOAuthFlow({
+      const { createdSessionId, setActive } = await startFlow({
         redirectUrl: Linking.createURL("/(tabs)", { scheme: "referral-hub-mobile" }),
       });
       if (createdSessionId && setActive) {
@@ -82,9 +89,9 @@ export default function SignInScreen() {
         router.replace("/(tabs)");
       }
     } catch (e: any) {
-      setError(e.errors?.[0]?.longMessage ?? e.errors?.[0]?.message ?? "Google sign-in failed.");
+      setError(e.errors?.[0]?.longMessage ?? e.errors?.[0]?.message ?? `${label} sign-in failed.`);
     } finally {
-      setGoogleLoading(false);
+      setOAuthLoading(false);
     }
   };
 
@@ -135,7 +142,6 @@ export default function SignInScreen() {
       style={[styles.container, { backgroundColor: colors.background }]}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
-      {/* Close button */}
       <Pressable onPress={() => router.back()} style={[styles.closeBtn, { top: topPad + 12 }]}>
         <Feather name="x" size={20} color="#FFFFFF" />
       </Pressable>
@@ -145,7 +151,7 @@ export default function SignInScreen() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ flexGrow: 1 }}
       >
-        {/* Brand top */}
+        {/* Brand header */}
         <LinearGradient
           colors={["#3730A3", "#4338CA", "#5B21B6"]}
           start={{ x: 0, y: 0 }}
@@ -192,36 +198,55 @@ export default function SignInScreen() {
             </View>
           )}
 
-          {/* Google sign-in button (only on sign-in / sign-up modes) */}
+          {/* OAuth buttons */}
           {mode !== "verify" && (
-            <Pressable
-              style={({ pressed }) => [
-                styles.googleBtn,
-                { borderColor: colors.border, backgroundColor: colors.card, opacity: pressed || googleLoading ? 0.7 : 1 },
-              ]}
-              onPress={onGoogleSignIn}
-              disabled={googleLoading || loading}
-            >
-              {googleLoading ? (
-                <ActivityIndicator size="small" color="#4285F4" />
-              ) : (
-                <>
-                  <View style={styles.googleIconWrap}>
+            <View style={styles.oauthRow}>
+              {/* Google */}
+              <Pressable
+                style={({ pressed }) => [
+                  styles.oauthBtn,
+                  { borderColor: colors.border, backgroundColor: colors.card, opacity: pressed || googleLoading ? 0.7 : 1 },
+                ]}
+                onPress={() => handleOAuth(startGoogleFlow, setGoogleLoading, "Google")}
+                disabled={anyLoading}
+              >
+                {googleLoading ? (
+                  <ActivityIndicator size="small" color="#4285F4" />
+                ) : (
+                  <>
                     <GoogleIcon />
-                  </View>
-                  <Text style={[styles.googleText, { color: colors.foreground }]}>
-                    Continue with Google
-                  </Text>
-                </>
-              )}
-            </Pressable>
+                    <Text style={[styles.oauthText, { color: colors.foreground }]}>Google</Text>
+                  </>
+                )}
+              </Pressable>
+
+              {/* Apple */}
+              <Pressable
+                style={({ pressed }) => [
+                  styles.oauthBtn,
+                  styles.appleBtn,
+                  { opacity: pressed || appleLoading ? 0.85 : 1 },
+                ]}
+                onPress={() => handleOAuth(startAppleFlow, setAppleLoading, "Apple")}
+                disabled={anyLoading}
+              >
+                {appleLoading ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <>
+                    <Ionicons name="logo-apple" size={18} color="#FFFFFF" />
+                    <Text style={styles.appleText}>Apple</Text>
+                  </>
+                )}
+              </Pressable>
+            </View>
           )}
 
           {/* OR divider */}
           {mode !== "verify" && (
             <View style={styles.dividerRow}>
               <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
-              <Text style={[styles.dividerText, { color: colors.mutedForeground }]}>or</Text>
+              <Text style={[styles.dividerText, { color: colors.mutedForeground }]}>or continue with email</Text>
               <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
             </View>
           )}
@@ -241,41 +266,39 @@ export default function SignInScreen() {
               />
             </View>
           ) : (
-            <>
-              <View style={[styles.inputGroup, { backgroundColor: colors.card, borderColor: colors.border }]}>
-                <View style={styles.inputRow}>
-                  <Text style={[styles.inputLabel, { color: colors.mutedForeground }]}>Email</Text>
+            <View style={[styles.inputGroup, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <View style={styles.inputRow}>
+                <Text style={[styles.inputLabel, { color: colors.mutedForeground }]}>Email</Text>
+                <TextInput
+                  style={[styles.input, { color: colors.foreground }]}
+                  value={email}
+                  onChangeText={setEmail}
+                  placeholder="you@example.com"
+                  placeholderTextColor={colors.border}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+              </View>
+              <View style={[styles.inputDivider, { backgroundColor: colors.muted }]} />
+              <View style={styles.inputRow}>
+                <Text style={[styles.inputLabel, { color: colors.mutedForeground }]}>Password</Text>
+                <View style={styles.pwRow}>
                   <TextInput
-                    style={[styles.input, { color: colors.foreground, borderBottomColor: colors.border }]}
-                    value={email}
-                    onChangeText={setEmail}
-                    placeholder="you@example.com"
+                    style={[styles.input, styles.pwInput, { color: colors.foreground }]}
+                    value={password}
+                    onChangeText={setPassword}
+                    placeholder="••••••••"
                     placeholderTextColor={colors.border}
-                    keyboardType="email-address"
+                    secureTextEntry={!showPw}
                     autoCapitalize="none"
-                    autoCorrect={false}
                   />
-                </View>
-                <View style={[styles.inputDivider, { backgroundColor: colors.muted }]} />
-                <View style={styles.inputRow}>
-                  <Text style={[styles.inputLabel, { color: colors.mutedForeground }]}>Password</Text>
-                  <View style={styles.pwRow}>
-                    <TextInput
-                      style={[styles.input, styles.pwInput, { color: colors.foreground }]}
-                      value={password}
-                      onChangeText={setPassword}
-                      placeholder="••••••••"
-                      placeholderTextColor={colors.border}
-                      secureTextEntry={!showPw}
-                      autoCapitalize="none"
-                    />
-                    <Pressable onPress={() => setShowPw((p) => !p)} style={styles.eyeBtn}>
-                      <Feather name={showPw ? "eye-off" : "eye"} size={17} color={colors.mutedForeground} />
-                    </Pressable>
-                  </View>
+                  <Pressable onPress={() => setShowPw((p) => !p)} style={styles.eyeBtn}>
+                    <Feather name={showPw ? "eye-off" : "eye"} size={17} color={colors.mutedForeground} />
+                  </Pressable>
                 </View>
               </View>
-            </>
+            </View>
           )}
 
           {error !== "" && (
@@ -291,7 +314,7 @@ export default function SignInScreen() {
               { backgroundColor: colors.primary, opacity: pressed || loading ? 0.85 : 1 },
             ]}
             onPress={mode === "verify" ? onVerify : mode === "signin" ? onSignIn : onSignUp}
-            disabled={loading || googleLoading}
+            disabled={anyLoading}
           >
             {loading
               ? <ActivityIndicator color="#FFFFFF" />
@@ -315,7 +338,11 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   closeBtn: { position: "absolute", right: 16, zIndex: 20, padding: 8, borderRadius: 20 },
   brand: { paddingHorizontal: 24, paddingBottom: 40, alignItems: "center", gap: 8 },
-  brandIcon: { width: 68, height: 68, borderRadius: 20, backgroundColor: "rgba(255,255,255,0.2)", alignItems: "center", justifyContent: "center", marginBottom: 4 },
+  brandIcon: {
+    width: 68, height: 68, borderRadius: 20,
+    backgroundColor: "rgba(255,255,255,0.2)",
+    alignItems: "center", justifyContent: "center", marginBottom: 4,
+  },
   brandName: { fontSize: 24, fontFamily: "Inter_700Bold", color: "#FFFFFF", letterSpacing: -0.4 },
   brandSub: { fontSize: 14, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.65)" },
   sheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, gap: 14, flex: 1, marginTop: -20 },
@@ -323,21 +350,17 @@ const styles = StyleSheet.create({
   toggleBtn: { flex: 1, paddingVertical: 10, alignItems: "center", borderRadius: 9 },
   toggleActive: { shadowColor: "#000", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.08, shadowRadius: 3, elevation: 1 },
   toggleText: { fontSize: 14 },
-  googleBtn: {
-    height: 52,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-    paddingHorizontal: 20,
+  oauthRow: { flexDirection: "row", gap: 10 },
+  oauthBtn: {
+    flex: 1, height: 50, borderRadius: 14, borderWidth: 1.5,
+    flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8,
   },
-  googleIconWrap: { width: 20, alignItems: "center" },
-  googleText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
-  dividerRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  appleBtn: { backgroundColor: "#000000", borderColor: "#000000" },
+  oauthText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  appleText: { fontSize: 15, fontFamily: "Inter_600SemiBold", color: "#FFFFFF" },
+  dividerRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   dividerLine: { flex: 1, height: 1 },
-  dividerText: { fontSize: 13, fontFamily: "Inter_400Regular" },
+  dividerText: { fontSize: 12, fontFamily: "Inter_400Regular" },
   inputGroup: { borderRadius: 14, borderWidth: 1, overflow: "hidden", padding: 4 },
   inputRow: { padding: 12, gap: 4 },
   inputLabel: { fontSize: 11, fontFamily: "Inter_500Medium", letterSpacing: 0.4, textTransform: "uppercase" },
