@@ -1,6 +1,7 @@
 import { useAuth } from "@clerk/clerk-expo";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import React, { useState } from "react";
 import {
@@ -15,428 +16,258 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { CATEGORY_COLORS } from "@/components/CodeCard";
 import { useColors } from "@/hooks/useColors";
 import { useCreateCode } from "@workspace/api-client-react";
 
-const CATEGORIES = [
-  "shopping",
-  "travel",
-  "tech",
-  "food",
-  "entertainment",
-  "finance",
-  "beauty",
-  "health",
-  "other",
+const CATEGORIES: { id: string; icon: keyof typeof Feather.glyphMap }[] = [
+  { id: "shopping",      icon: "shopping-bag" },
+  { id: "travel",        icon: "map-pin" },
+  { id: "tech",          icon: "cpu" },
+  { id: "food",          icon: "coffee" },
+  { id: "entertainment", icon: "film" },
+  { id: "finance",       icon: "trending-up" },
+  { id: "beauty",        icon: "star" },
+  { id: "health",        icon: "heart" },
+  { id: "other",         icon: "grid" },
 ];
-
-const CATEGORY_COLORS: Record<string, string> = {
-  shopping: "#F59E0B",
-  travel: "#10B981",
-  tech: "#6366F1",
-  food: "#EF4444",
-  entertainment: "#8B5CF6",
-  finance: "#0EA5E9",
-  beauty: "#EC4899",
-  health: "#14B8A6",
-  other: "#6B7280",
-};
 
 export default function PostScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { isSignedIn } = useAuth();
+  const createMutation = useCreateCode();
+
+  const topPad = Platform.OS === "web" ? 67 : insets.top;
+  const botPad = Platform.OS === "web" ? 34 : insets.bottom;
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [code, setCode] = useState("");
   const [category, setCategory] = useState("shopping");
-  const [maxClaims, setMaxClaims] = useState("10");
+  const [maxClaims, setMaxClaims] = useState(10);
   const [error, setError] = useState("");
-
-  const createMutation = useCreateCode();
-
-  const topInset = Platform.OS === "web" ? 67 : insets.top;
-  const bottomInset = Platform.OS === "web" ? 34 : insets.bottom;
 
   if (!isSignedIn) {
     return (
-      <View
-        style={[
-          styles.authContainer,
-          { backgroundColor: colors.background, paddingTop: topInset + 60 },
-        ]}
-      >
-        <View
-          style={[
-            styles.authIcon,
-            { backgroundColor: colors.secondary, borderRadius: colors.radius },
-          ]}
-        >
-          <Feather name="lock" size={32} color={colors.primary} />
-        </View>
-        <Text style={[styles.authTitle, { color: colors.foreground }]}>
-          Sign in to post
-        </Text>
-        <Text style={[styles.authDesc, { color: colors.mutedForeground }]}>
-          Create an account to share your referral codes with the community.
-        </Text>
-        <Pressable
-          style={({ pressed }) => [
-            styles.authBtn,
-            {
-              backgroundColor: colors.primary,
-              borderRadius: colors.radius,
-              opacity: pressed ? 0.85 : 1,
-            },
-          ]}
-          onPress={() => router.push("/sign-in")}
-        >
-          <Text style={[styles.authBtnText, { color: colors.primaryForeground }]}>
-            Sign In
+      <View style={[styles.gate, { backgroundColor: colors.background }]}>
+        <LinearGradient colors={["#3730A3", "#4338CA"]} style={[styles.gateGrad, { paddingTop: topPad + 20 }]}>
+          <View style={styles.gateIcon}>
+            <Feather name="lock" size={28} color="#FFFFFF" />
+          </View>
+        </LinearGradient>
+        <View style={[styles.gateSheet, { backgroundColor: colors.background }]}>
+          <Text style={[styles.gateTitle, { color: colors.foreground }]}>Sign in to post</Text>
+          <Text style={[styles.gateSub, { color: colors.mutedForeground }]}>
+            Share your referral codes with thousands of users.
           </Text>
-        </Pressable>
+          <Pressable
+            style={({ pressed }) => [styles.gateBtn, { backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 }]}
+            onPress={() => router.push("/sign-in")}
+          >
+            <Text style={[styles.gateBtnText, { color: colors.primaryForeground }]}>Sign In</Text>
+          </Pressable>
+        </View>
       </View>
     );
   }
 
-  const handleSubmit = async () => {
+  const submit = async () => {
     setError("");
     if (!title.trim()) { setError("Title is required"); return; }
     if (!code.trim()) { setError("Referral code is required"); return; }
     if (!description.trim()) { setError("Description is required"); return; }
-    const claims = parseInt(maxClaims);
-    if (isNaN(claims) || claims < 1 || claims > 1000) {
-      setError("Max claims must be between 1 and 1000");
-      return;
-    }
-
     try {
-      await createMutation.mutateAsync({
-        data: {
-          title: title.trim(),
-          description: description.trim(),
-          code: code.trim(),
-          category,
-          maxClaims: claims,
-        },
-      });
+      await createMutation.mutateAsync({ data: { title: title.trim(), description: description.trim(), code: code.trim(), category, maxClaims } });
       if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      setTitle("");
-      setDescription("");
-      setCode("");
-      setCategory("shopping");
-      setMaxClaims("10");
+      setTitle(""); setDescription(""); setCode(""); setCategory("shopping"); setMaxClaims(10);
       router.push("/(tabs)");
     } catch (err: any) {
-      const msg =
-        err?.response?.data?.error ??
-        err?.message ??
-        "Failed to post code. Please try again.";
-      setError(msg);
+      setError(err?.response?.data?.error ?? err?.message ?? "Failed to post. Please try again.");
     }
   };
 
   return (
-    <ScrollView
-      style={[styles.container, { backgroundColor: colors.background }]}
-      contentContainerStyle={[
-        styles.scroll,
-        { paddingTop: topInset + 16, paddingBottom: bottomInset + 24 },
-      ]}
-      keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={false}
-    >
-      <Text style={[styles.screenTitle, { color: colors.foreground }]}>
-        Post a Code
-      </Text>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <LinearGradient
+        colors={["#3730A3", "#4338CA"]}
+        style={[styles.header, { paddingTop: topPad + 12 }]}
+      >
+        <Text style={styles.headerTitle}>Share a Code</Text>
+        <Text style={styles.headerSub}>Help others save money</Text>
+      </LinearGradient>
 
-      <View style={styles.form}>
-        <View>
-          <Text style={[styles.label, { color: colors.mutedForeground }]}>
-            Title
-          </Text>
+      <ScrollView
+        contentContainerStyle={[styles.scroll, { paddingBottom: botPad + 24 }]}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Code first — most important */}
+        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>Referral Code</Text>
           <TextInput
-            style={[
-              styles.input,
-              {
-                backgroundColor: colors.card,
-                borderColor: colors.border,
-                color: colors.foreground,
-                borderRadius: colors.radius - 4,
-              },
-            ]}
-            value={title}
-            onChangeText={setTitle}
-            placeholder="e.g. $20 off your first Airbnb"
-            placeholderTextColor={colors.mutedForeground}
-            maxLength={100}
-          />
-        </View>
-
-        <View>
-          <Text style={[styles.label, { color: colors.mutedForeground }]}>
-            Referral Code
-          </Text>
-          <TextInput
-            style={[
-              styles.input,
-              styles.codeInput,
-              {
-                backgroundColor: colors.card,
-                borderColor: colors.border,
-                color: colors.foreground,
-                borderRadius: colors.radius - 4,
-                fontFamily: "Inter_600SemiBold",
-              },
-            ]}
+            style={[styles.codeField, { color: colors.primary, borderBottomColor: colors.border }]}
             value={code}
             onChangeText={setCode}
             placeholder="MYCODE2024"
-            placeholderTextColor={colors.mutedForeground}
+            placeholderTextColor={colors.border}
             autoCapitalize="characters"
             maxLength={100}
           />
+          <Text style={[styles.fieldHint, { color: colors.mutedForeground }]}>The actual code people will claim</Text>
         </View>
 
-        <View>
-          <Text style={[styles.label, { color: colors.mutedForeground }]}>
-            Description
-          </Text>
-          <TextInput
-            style={[
-              styles.input,
-              styles.textarea,
-              {
-                backgroundColor: colors.card,
-                borderColor: colors.border,
-                color: colors.foreground,
-                borderRadius: colors.radius - 4,
-              },
-            ]}
-            value={description}
-            onChangeText={setDescription}
-            placeholder="Describe the deal and how to use it…"
-            placeholderTextColor={colors.mutedForeground}
-            multiline
-            numberOfLines={3}
-            maxLength={500}
-          />
+        {/* Title & description */}
+        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <View style={styles.fieldGroup}>
+            <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>Title</Text>
+            <TextInput
+              style={[styles.field, { color: colors.foreground, borderBottomColor: colors.border }]}
+              value={title}
+              onChangeText={setTitle}
+              placeholder="e.g. $20 off your first order"
+              placeholderTextColor={colors.border}
+              maxLength={100}
+            />
+          </View>
+          <View style={[styles.fieldDivider, { backgroundColor: colors.muted }]} />
+          <View style={styles.fieldGroup}>
+            <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>Description</Text>
+            <TextInput
+              style={[styles.textareaField, { color: colors.foreground }]}
+              value={description}
+              onChangeText={setDescription}
+              placeholder="Describe the deal and how to use it…"
+              placeholderTextColor={colors.border}
+              multiline
+              numberOfLines={3}
+              maxLength={500}
+              textAlignVertical="top"
+            />
+          </View>
         </View>
 
-        <View>
-          <Text style={[styles.label, { color: colors.mutedForeground }]}>
-            Category
-          </Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.catRow}
-          >
-            {CATEGORIES.map((cat) => {
-              const catColor = CATEGORY_COLORS[cat];
-              const isSelected = category === cat;
+        {/* Category grid */}
+        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>Category</Text>
+          <View style={styles.catGrid}>
+            {CATEGORIES.map(({ id, icon }) => {
+              const isActive = category === id;
+              const catColor = CATEGORY_COLORS[id] ?? colors.primary;
               return (
                 <Pressable
-                  key={cat}
-                  style={[
-                    styles.catChip,
+                  key={id}
+                  onPress={() => setCategory(id)}
+                  style={({ pressed }) => [
+                    styles.catTile,
                     {
-                      backgroundColor: isSelected
-                        ? catColor + "33"
-                        : colors.muted,
-                      borderColor: isSelected ? catColor : colors.muted,
-                      borderRadius: 99,
-                      borderWidth: 1.5,
+                      backgroundColor: isActive ? catColor + "20" : colors.muted,
+                      borderColor: isActive ? catColor : "transparent",
+                      opacity: pressed ? 0.8 : 1,
                     },
                   ]}
-                  onPress={() => setCategory(cat)}
                 >
-                  <Text
-                    style={[
-                      styles.catChipText,
-                      {
-                        color: isSelected ? catColor : colors.mutedForeground,
-                        fontFamily: isSelected
-                          ? "Inter_600SemiBold"
-                          : "Inter_400Regular",
-                      },
-                    ]}
-                  >
-                    {cat.charAt(0).toUpperCase() + cat.slice(1)}
+                  <View style={[styles.catTileIcon, { backgroundColor: isActive ? catColor + "30" : colors.background }]}>
+                    <Feather name={icon} size={16} color={isActive ? catColor : colors.mutedForeground} />
+                  </View>
+                  <Text style={[styles.catTileText, { color: isActive ? catColor : colors.mutedForeground, fontFamily: isActive ? "Inter_600SemiBold" : "Inter_400Regular" }]}>
+                    {id.charAt(0).toUpperCase() + id.slice(1)}
                   </Text>
                 </Pressable>
               );
             })}
-          </ScrollView>
+          </View>
         </View>
 
-        <View>
-          <Text style={[styles.label, { color: colors.mutedForeground }]}>
-            Max Claims
-          </Text>
-          <TextInput
-            style={[
-              styles.input,
-              styles.shortInput,
-              {
-                backgroundColor: colors.card,
-                borderColor: colors.border,
-                color: colors.foreground,
-                borderRadius: colors.radius - 4,
-              },
-            ]}
-            value={maxClaims}
-            onChangeText={setMaxClaims}
-            placeholder="10"
-            placeholderTextColor={colors.mutedForeground}
-            keyboardType="number-pad"
-          />
-          <Text style={[styles.hint, { color: colors.mutedForeground }]}>
-            How many people can claim this code (1–1000)
-          </Text>
+        {/* Max claims stepper */}
+        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>Max Claims</Text>
+          <View style={styles.stepperRow}>
+            <Pressable
+              onPress={() => setMaxClaims((v) => Math.max(1, v - 1))}
+              style={[styles.stepBtn, { backgroundColor: colors.muted }]}
+            >
+              <Feather name="minus" size={16} color={colors.foreground} />
+            </Pressable>
+            <Text style={[styles.stepValue, { color: colors.foreground }]}>{maxClaims}</Text>
+            <Pressable
+              onPress={() => setMaxClaims((v) => Math.min(1000, v + 1))}
+              style={[styles.stepBtn, { backgroundColor: colors.muted }]}
+            >
+              <Feather name="plus" size={16} color={colors.foreground} />
+            </Pressable>
+            <Text style={[styles.stepHint, { color: colors.mutedForeground }]}>
+              people can claim
+            </Text>
+          </View>
         </View>
 
         {error !== "" && (
-          <View
-            style={[
-              styles.errorBox,
-              {
-                backgroundColor: colors.destructive + "15",
-                borderRadius: colors.radius - 4,
-              },
-            ]}
-          >
+          <View style={[styles.errorBox, { backgroundColor: colors.destructive + "15" }]}>
             <Feather name="alert-circle" size={14} color={colors.destructive} />
-            <Text style={[styles.errorText, { color: colors.destructive }]}>
-              {error}
-            </Text>
+            <Text style={[styles.errorText, { color: colors.destructive }]}>{error}</Text>
           </View>
         )}
 
         <Pressable
-          style={({ pressed }) => [
-            styles.submitBtn,
-            {
-              backgroundColor: colors.primary,
-              borderRadius: colors.radius,
-              opacity: pressed || createMutation.isPending ? 0.85 : 1,
-            },
-          ]}
-          onPress={handleSubmit}
+          style={({ pressed }) => [styles.submitBtn, { backgroundColor: colors.primary, opacity: pressed || createMutation.isPending ? 0.85 : 1 }]}
+          onPress={submit}
           disabled={createMutation.isPending}
         >
-          {createMutation.isPending ? (
-            <ActivityIndicator color={colors.primaryForeground} />
-          ) : (
-            <Text
-              style={[styles.submitText, { color: colors.primaryForeground }]}
-            >
-              Post Code
-            </Text>
-          )}
+          {createMutation.isPending
+            ? <ActivityIndicator color="#FFFFFF" />
+            : (
+              <>
+                <Feather name="send" size={16} color="#FFFFFF" />
+                <Text style={styles.submitText}>Post Code</Text>
+              </>
+            )}
         </Pressable>
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  scroll: { paddingHorizontal: 20, gap: 4 },
-  screenTitle: {
-    fontSize: 28,
-    fontFamily: "Inter_700Bold",
-    letterSpacing: -0.5,
-    marginBottom: 8,
-  },
-  form: { gap: 16 },
-  label: {
-    fontSize: 13,
-    fontFamily: "Inter_500Medium",
-    marginBottom: 6,
-  },
-  input: {
-    height: 48,
-    paddingHorizontal: 14,
-    fontSize: 15,
-    fontFamily: "Inter_400Regular",
-    borderWidth: 1,
-  },
-  codeInput: {
-    letterSpacing: 1,
-  },
-  textarea: {
-    height: 90,
-    paddingTop: 12,
-    textAlignVertical: "top",
-  },
-  shortInput: {
-    width: 120,
-  },
-  hint: {
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
-    marginTop: 4,
-  },
-  catRow: { gap: 8, paddingBottom: 4 },
-  catChip: { paddingHorizontal: 14, paddingVertical: 7 },
-  catChipText: { fontSize: 13 },
-  errorBox: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 8,
-    padding: 12,
-  },
-  errorText: {
-    fontSize: 13,
-    fontFamily: "Inter_400Regular",
-    flex: 1,
-    lineHeight: 18,
-  },
-  submitBtn: {
-    height: 52,
+  gate: { flex: 1 },
+  gateGrad: { height: 200, alignItems: "center", justifyContent: "flex-end", paddingBottom: 28 },
+  gateIcon: { width: 72, height: 72, borderRadius: 36, backgroundColor: "rgba(255,255,255,0.2)", alignItems: "center", justifyContent: "center" },
+  gateSheet: { flex: 1, paddingHorizontal: 32, paddingTop: 32, gap: 14, alignItems: "center" },
+  gateTitle: { fontSize: 22, fontFamily: "Inter_700Bold", textAlign: "center" },
+  gateSub: { fontSize: 15, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 22 },
+  gateBtn: { width: "100%", height: 50, borderRadius: 12, alignItems: "center", justifyContent: "center", marginTop: 8 },
+  gateBtnText: { fontSize: 16, fontFamily: "Inter_600SemiBold" },
+  header: { paddingHorizontal: 20, paddingBottom: 20, gap: 4 },
+  headerTitle: { fontSize: 26, fontFamily: "Inter_700Bold", color: "#FFFFFF", letterSpacing: -0.5 },
+  headerSub: { fontSize: 14, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.65)" },
+  scroll: { padding: 16, gap: 12 },
+  section: { borderRadius: 14, padding: 16, borderWidth: 1, gap: 12 },
+  sectionLabel: { fontSize: 12, fontFamily: "Inter_600SemiBold", letterSpacing: 0.5, textTransform: "uppercase" },
+  codeField: { fontSize: 22, fontFamily: "Inter_700Bold", letterSpacing: 2, paddingBottom: 8, borderBottomWidth: 1 },
+  fieldHint: { fontSize: 12, fontFamily: "Inter_400Regular" },
+  fieldGroup: { gap: 6 },
+  fieldLabel: { fontSize: 12, fontFamily: "Inter_500Medium", letterSpacing: 0.3 },
+  field: { fontSize: 15, fontFamily: "Inter_400Regular", paddingBottom: 8, borderBottomWidth: 1 },
+  textareaField: { fontSize: 15, fontFamily: "Inter_400Regular", minHeight: 70 },
+  fieldDivider: { height: 1 },
+  catGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  catTile: {
+    width: "30%",
     alignItems: "center",
-    justifyContent: "center",
-    marginTop: 8,
+    padding: 10,
+    borderRadius: 10,
+    gap: 6,
+    borderWidth: 1.5,
   },
-  submitText: {
-    fontSize: 16,
-    fontFamily: "Inter_600SemiBold",
-  },
-  authContainer: {
-    flex: 1,
-    alignItems: "center",
-    paddingHorizontal: 40,
-    gap: 16,
-  },
-  authIcon: {
-    width: 72,
-    height: 72,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 4,
-  },
-  authTitle: {
-    fontSize: 22,
-    fontFamily: "Inter_700Bold",
-    textAlign: "center",
-  },
-  authDesc: {
-    fontSize: 15,
-    fontFamily: "Inter_400Regular",
-    textAlign: "center",
-    lineHeight: 22,
-  },
-  authBtn: {
-    width: "100%",
-    height: 50,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 8,
-  },
-  authBtnText: {
-    fontSize: 16,
-    fontFamily: "Inter_600SemiBold",
-  },
+  catTileIcon: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  catTileText: { fontSize: 11, textAlign: "center" },
+  stepperRow: { flexDirection: "row", alignItems: "center", gap: 16 },
+  stepBtn: { width: 38, height: 38, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  stepValue: { fontSize: 24, fontFamily: "Inter_700Bold", minWidth: 40, textAlign: "center" },
+  stepHint: { fontSize: 13, fontFamily: "Inter_400Regular" },
+  errorBox: { borderRadius: 10, padding: 12, flexDirection: "row", gap: 8, alignItems: "flex-start" },
+  errorText: { fontSize: 13, fontFamily: "Inter_400Regular", flex: 1, lineHeight: 18 },
+  submitBtn: { height: 52, borderRadius: 14, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8, marginTop: 4 },
+  submitText: { fontSize: 16, fontFamily: "Inter_600SemiBold", color: "#FFFFFF" },
 });

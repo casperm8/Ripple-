@@ -13,32 +13,32 @@ import {
 
 import { useColors } from "@/hooks/useColors";
 
-const CATEGORY_COLORS: Record<string, string> = {
+export const CATEGORY_COLORS: Record<string, string> = {
   shopping: "#F59E0B",
   travel: "#10B981",
   tech: "#6366F1",
   food: "#EF4444",
   entertainment: "#8B5CF6",
+  productivity: "#3B82F6",
   finance: "#0EA5E9",
   beauty: "#EC4899",
   health: "#14B8A6",
-  other: "#6B7280",
+  other: "#64748B",
 };
 
-function getCategoryColor(category: string): string {
-  return CATEGORY_COLORS[category.toLowerCase()] ?? "#6B7280";
+export function getCategoryColor(cat: string) {
+  return CATEGORY_COLORS[cat.toLowerCase()] ?? "#64748B";
 }
 
-function formatDate(dateStr: string): string {
-  const d = new Date(dateStr);
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-}
-
-function formatCategory(cat: string): string {
+function fmt(cat: string) {
   return cat.charAt(0).toUpperCase() + cat.slice(1).toLowerCase();
 }
 
-interface Code {
+function fmtDate(s: string) {
+  return new Date(s).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
+export interface CodeItem {
   id: number;
   title: string;
   description: string;
@@ -53,202 +53,151 @@ interface Code {
   isMine: boolean;
 }
 
-interface CodeCardProps {
-  code: Code;
+interface Props {
+  code: CodeItem;
   onClaim?: (id: number) => void;
   onDelete?: (id: number) => void;
   claimLoading?: boolean;
   deleteLoading?: boolean;
-  showActions?: boolean;
+  showDelete?: boolean;
   revealedCode?: string;
 }
 
-export function CodeCard({
-  code,
-  onClaim,
-  onDelete,
-  claimLoading,
-  deleteLoading,
-  showActions = true,
-  revealedCode,
-}: CodeCardProps) {
+export function CodeCard({ code, onClaim, onDelete, claimLoading, deleteLoading, showDelete, revealedCode }: Props) {
   const colors = useColors();
   const catColor = getCategoryColor(code.category);
-  const claimPct = Math.min((code.claimCount / code.maxClaims) * 100, 100);
-  const isFull = code.claimCount >= code.maxClaims;
-  const isUnavailable = isFull || code.isExpired;
+  const slotsLeft = code.maxClaims - code.claimCount;
+  const isFull = slotsLeft <= 0;
+  const unavailable = isFull || code.isExpired;
+  const claimed = code.isClaimedByMe;
 
-  const handleClaim = () => {
+  const pct = Math.min((code.claimCount / code.maxClaims) * 100, 100);
+
+  const doDelete = () => {
+    if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    Alert.alert("Delete Code", "Remove this code from Referral Hub?", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Delete", style: "destructive", onPress: () => onDelete?.(code.id) },
+    ]);
+  };
+
+  const doClaim = () => {
     if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     onClaim?.(code.id);
   };
 
-  const handleDelete = () => {
-    if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    Alert.alert("Delete Code", "Remove this referral code from the hub?", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Delete",
-        style: "destructive",
-        onPress: () => onDelete?.(code.id),
-      },
-    ]);
-  };
-
   return (
-    <View
-      style={[
-        styles.card,
-        {
-          backgroundColor: colors.card,
-          borderColor: colors.border,
-          borderRadius: colors.radius,
-        },
-      ]}
-    >
-      <View style={styles.header}>
-        <View
-          style={[
-            styles.catBadge,
-            { backgroundColor: catColor + "22" },
-          ]}
-        >
-          <Text style={[styles.catText, { color: catColor }]}>
-            {formatCategory(code.category)}
-          </Text>
+    <View style={[styles.card, { backgroundColor: colors.card, borderRadius: colors.radius, borderLeftColor: catColor }]}>
+      {/* Top row */}
+      <View style={styles.topRow}>
+        <View style={[styles.catPill, { backgroundColor: catColor + "18" }]}>
+          <View style={[styles.catDot, { backgroundColor: catColor }]} />
+          <Text style={[styles.catLabel, { color: catColor }]}>{fmt(code.category)}</Text>
         </View>
-        {code.isMine && (
-          <View
-            style={[
-              styles.mineBadge,
-              { backgroundColor: colors.secondary },
-            ]}
-          >
-            <Text style={[styles.mineText, { color: colors.accentForeground }]}>
-              Mine
-            </Text>
-          </View>
-        )}
+
+        <View style={styles.topRight}>
+          {!isFull && !code.isExpired && (
+            <View style={[styles.slotPill, { backgroundColor: colors.muted }]}>
+              <Text style={[styles.slotText, { color: colors.mutedForeground }]}>
+                {slotsLeft} left
+              </Text>
+            </View>
+          )}
+          {(isFull || code.isExpired) && (
+            <View style={[styles.slotPill, { backgroundColor: colors.destructive + "18" }]}>
+              <Text style={[styles.slotText, { color: colors.destructive }]}>
+                {code.isExpired ? "Expired" : "Full"}
+              </Text>
+            </View>
+          )}
+          {code.isMine && (
+            <View style={[styles.minePill, { backgroundColor: colors.secondary }]}>
+              <Text style={[styles.mineText, { color: colors.primary }]}>Mine</Text>
+            </View>
+          )}
+        </View>
       </View>
 
-      <Text
-        style={[styles.title, { color: colors.foreground }]}
-        numberOfLines={1}
-      >
+      {/* Title */}
+      <Text style={[styles.title, { color: colors.foreground }]} numberOfLines={1}>
         {code.title}
       </Text>
-      <Text
-        style={[styles.description, { color: colors.mutedForeground }]}
-        numberOfLines={2}
-      >
+
+      {/* Description */}
+      <Text style={[styles.desc, { color: colors.mutedForeground }]} numberOfLines={2}>
         {code.description}
       </Text>
 
+      {/* Revealed code */}
       {revealedCode && (
-        <View
-          style={[
-            styles.revealedBox,
-            { backgroundColor: colors.secondary, borderRadius: colors.radius - 4 },
-          ]}
-        >
-          <Feather name="tag" size={14} color={colors.primary} />
-          <Text style={[styles.revealedCode, { color: colors.primary }]}>
-            {revealedCode}
-          </Text>
+        <View style={[styles.revealBox, { backgroundColor: catColor + "12", borderRadius: colors.radius - 4 }]}>
+          <Feather name="tag" size={13} color={catColor} />
+          <Text style={[styles.revealCode, { color: catColor }]}>{revealedCode}</Text>
         </View>
       )}
 
-      <View style={styles.progressRow}>
-        <View style={[styles.progressTrack, { backgroundColor: colors.muted }]}>
-          <View
-            style={[
-              styles.progressFill,
-              {
-                width: `${claimPct}%` as any,
-                backgroundColor: isFull ? colors.destructive : colors.primary,
-              },
-            ]}
-          />
-        </View>
-        <Text style={[styles.claimCount, { color: colors.mutedForeground }]}>
-          {code.claimCount}/{code.maxClaims}
-        </Text>
+      {/* Progress bar */}
+      <View style={[styles.progressTrack, { backgroundColor: colors.muted }]}>
+        <View
+          style={[
+            styles.progressFill,
+            { width: `${pct}%` as any, backgroundColor: isFull ? colors.destructive : catColor },
+          ]}
+        />
       </View>
 
+      {/* Footer */}
       <View style={styles.footer}>
         <View style={styles.meta}>
-          <Feather name="user" size={12} color={colors.mutedForeground} />
-          <Text style={[styles.metaText, { color: colors.mutedForeground }]}>
+          <View style={[styles.avatarSmall, { backgroundColor: catColor + "22" }]}>
+            <Text style={[styles.avatarInitial, { color: catColor }]}>
+              {code.posterName.charAt(0).toUpperCase()}
+            </Text>
+          </View>
+          <Text style={[styles.metaName, { color: colors.mutedForeground }]} numberOfLines={1}>
             {code.posterName}
           </Text>
           <Text style={[styles.metaDot, { color: colors.border }]}>·</Text>
-          <Text style={[styles.metaText, { color: colors.mutedForeground }]}>
-            {formatDate(code.createdAt)}
+          <Text style={[styles.metaDate, { color: colors.mutedForeground }]}>
+            {fmtDate(code.createdAt)}
           </Text>
         </View>
 
-        {showActions && onClaim && !code.isMine && (
+        {showDelete && onDelete ? (
           <Pressable
+            onPress={doDelete}
+            disabled={deleteLoading}
+            style={({ pressed }) => [styles.deleteBtn, { opacity: pressed ? 0.6 : 1 }]}
+          >
+            {deleteLoading
+              ? <ActivityIndicator size="small" color={colors.destructive} />
+              : <Feather name="trash-2" size={16} color={colors.destructive} />}
+          </Pressable>
+        ) : onClaim && !code.isMine ? (
+          <Pressable
+            onPress={doClaim}
+            disabled={claimed || unavailable || claimLoading}
             style={({ pressed }) => [
               styles.claimBtn,
               {
-                backgroundColor:
-                  code.isClaimedByMe || isUnavailable
-                    ? colors.muted
-                    : colors.primary,
-                borderRadius: colors.radius - 4,
-                opacity: pressed ? 0.8 : 1,
+                borderRadius: 99,
+                backgroundColor: claimed ? colors.success + "20" : unavailable ? colors.muted : colors.primary,
+                opacity: pressed ? 0.85 : 1,
               },
             ]}
-            onPress={handleClaim}
-            disabled={code.isClaimedByMe || isUnavailable || claimLoading}
           >
-            {claimLoading ? (
-              <ActivityIndicator size="small" color={colors.primaryForeground} />
-            ) : (
-              <Text
-                style={[
-                  styles.claimBtnText,
-                  {
-                    color:
-                      code.isClaimedByMe || isUnavailable
-                        ? colors.mutedForeground
-                        : colors.primaryForeground,
-                  },
-                ]}
-              >
-                {code.isClaimedByMe
-                  ? "Claimed"
-                  : isFull
-                  ? "Full"
-                  : code.isExpired
-                  ? "Expired"
-                  : "Claim"}
-              </Text>
-            )}
+            {claimLoading
+              ? <ActivityIndicator size="small" color={claimed ? colors.success : colors.primaryForeground} />
+              : (
+                <Text style={[
+                  styles.claimText,
+                  { color: claimed ? colors.success : unavailable ? colors.mutedForeground : colors.primaryForeground },
+                ]}>
+                  {claimed ? "Claimed ✓" : isFull ? "Full" : code.isExpired ? "Expired" : "Get Code"}
+                </Text>
+              )}
           </Pressable>
-        )}
-
-        {showActions && onDelete && code.isMine && (
-          <Pressable
-            style={({ pressed }) => [
-              styles.deleteBtn,
-              {
-                backgroundColor: colors.muted,
-                borderRadius: colors.radius - 4,
-                opacity: pressed ? 0.8 : 1,
-              },
-            ]}
-            onPress={handleDelete}
-            disabled={deleteLoading}
-          >
-            {deleteLoading ? (
-              <ActivityIndicator size="small" color={colors.destructive} />
-            ) : (
-              <Feather name="trash-2" size={16} color={colors.destructive} />
-            )}
-          </Pressable>
-        )}
+        ) : null}
       </View>
     </View>
   );
@@ -257,115 +206,52 @@ export function CodeCard({
 const styles = StyleSheet.create({
   card: {
     marginHorizontal: 16,
-    marginVertical: 6,
-    padding: 16,
-    borderWidth: 1,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 2,
+    marginVertical: 5,
+    padding: 15,
+    borderLeftWidth: 3,
     gap: 8,
+    shadowColor: "#1E1B4B",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 2,
   },
-  header: {
+  topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  catPill: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-  },
-  catBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 3,
+    gap: 5,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
     borderRadius: 99,
   },
-  catText: {
-    fontSize: 11,
-    fontFamily: "Inter_600SemiBold",
-    letterSpacing: 0.3,
-  },
-  mineBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 99,
-  },
-  mineText: {
-    fontSize: 11,
-    fontFamily: "Inter_500Medium",
-  },
-  title: {
-    fontSize: 16,
-    fontFamily: "Inter_600SemiBold",
-  },
-  description: {
-    fontSize: 14,
-    fontFamily: "Inter_400Regular",
-    lineHeight: 20,
-  },
-  revealedBox: {
+  catDot: { width: 6, height: 6, borderRadius: 3 },
+  catLabel: { fontSize: 11, fontFamily: "Inter_600SemiBold", letterSpacing: 0.2 },
+  topRight: { flexDirection: "row", gap: 6, alignItems: "center" },
+  slotPill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99 },
+  slotText: { fontSize: 11, fontFamily: "Inter_500Medium" },
+  minePill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99 },
+  mineText: { fontSize: 11, fontFamily: "Inter_600SemiBold" },
+  title: { fontSize: 16, fontFamily: "Inter_600SemiBold", letterSpacing: -0.2 },
+  desc: { fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 19 },
+  revealBox: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
     paddingHorizontal: 10,
     paddingVertical: 8,
   },
-  revealedCode: {
-    fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
-    letterSpacing: 0.5,
-  },
-  progressRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  progressTrack: {
-    flex: 1,
-    height: 4,
-    borderRadius: 2,
-    overflow: "hidden",
-  },
-  progressFill: {
-    height: 4,
-    borderRadius: 2,
-  },
-  claimCount: {
-    fontSize: 12,
-    fontFamily: "Inter_500Medium",
-    minWidth: 36,
-    textAlign: "right",
-  },
-  footer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  meta: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    flex: 1,
-  },
-  metaText: {
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
-  },
-  metaDot: {
-    fontSize: 12,
-  },
-  claimBtn: {
-    paddingHorizontal: 16,
-    paddingVertical: 7,
-    minWidth: 68,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  claimBtnText: {
-    fontSize: 13,
-    fontFamily: "Inter_600SemiBold",
-  },
-  deleteBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  revealCode: { fontSize: 14, fontFamily: "Inter_700Bold", letterSpacing: 1 },
+  progressTrack: { height: 3, borderRadius: 2, overflow: "hidden" },
+  progressFill: { height: 3, borderRadius: 2 },
+  footer: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  meta: { flexDirection: "row", alignItems: "center", gap: 5, flex: 1 },
+  avatarSmall: { width: 20, height: 20, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  avatarInitial: { fontSize: 10, fontFamily: "Inter_700Bold" },
+  metaName: { fontSize: 12, fontFamily: "Inter_400Regular", maxWidth: 80 },
+  metaDot: { fontSize: 12 },
+  metaDate: { fontSize: 12, fontFamily: "Inter_400Regular" },
+  claimBtn: { paddingHorizontal: 14, paddingVertical: 7, minWidth: 80, alignItems: "center" },
+  claimText: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  deleteBtn: { padding: 8 },
 });
