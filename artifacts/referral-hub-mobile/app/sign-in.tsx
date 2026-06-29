@@ -1,8 +1,10 @@
-import { useSignIn, useSignUp } from "@clerk/clerk-expo";
+import { useOAuth, useSignIn, useSignUp } from "@clerk/clerk-expo";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import * as Linking from "expo-linking";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
 import React, { useState } from "react";
 import {
   ActivityIndicator,
@@ -19,13 +21,41 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColors } from "@/hooks/useColors";
 
+WebBrowser.maybeCompleteAuthSession();
+
 type Mode = "signin" | "signup" | "verify";
+
+function GoogleIcon() {
+  return (
+    <View style={gStyles.circle}>
+      <Text style={gStyles.letter}>G</Text>
+    </View>
+  );
+}
+
+const gStyles = StyleSheet.create({
+  circle: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: "#4285F4",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  letter: {
+    fontSize: 13,
+    fontFamily: "Inter_700Bold",
+    color: "#FFFFFF",
+    lineHeight: 16,
+  },
+});
 
 export default function SignInScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { signIn, setActive: setSignInActive, isLoaded: siLoaded } = useSignIn();
   const { signUp, setActive: setSuActive, isLoaded: suLoaded } = useSignUp();
+  const { startOAuthFlow } = useOAuth({ strategy: "oauth_google" });
 
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
@@ -33,10 +63,30 @@ export default function SignInScreen() {
   const [otp, setOtp] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState("");
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const botPad = Platform.OS === "web" ? 34 : insets.bottom;
+
+  const onGoogleSignIn = async () => {
+    setGoogleLoading(true);
+    setError("");
+    try {
+      const { createdSessionId, setActive } = await startOAuthFlow({
+        redirectUrl: Linking.createURL("/(tabs)", { scheme: "referral-hub-mobile" }),
+      });
+      if (createdSessionId && setActive) {
+        await setActive({ session: createdSessionId });
+        if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        router.replace("/(tabs)");
+      }
+    } catch (e: any) {
+      setError(e.errors?.[0]?.longMessage ?? e.errors?.[0]?.message ?? "Google sign-in failed.");
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
 
   const onSignIn = async () => {
     if (!siLoaded) return;
@@ -81,13 +131,13 @@ export default function SignInScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={[styles.container, { backgroundColor: colors.background }]} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+    <KeyboardAvoidingView
+      style={[styles.container, { backgroundColor: colors.background }]}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
       {/* Close button */}
-      <Pressable
-        onPress={() => router.back()}
-        style={[styles.closeBtn, { top: topPad + 12 }]}
-      >
-        <Feather name="x" size={20} color={colors.foreground} />
+      <Pressable onPress={() => router.back()} style={[styles.closeBtn, { top: topPad + 12 }]}>
+        <Feather name="x" size={20} color="#FFFFFF" />
       </Pressable>
 
       <ScrollView
@@ -114,13 +164,17 @@ export default function SignInScreen() {
         {/* Form sheet */}
         <View style={[styles.sheet, { backgroundColor: colors.background, paddingBottom: botPad + 24 }]}>
 
+          {/* Sign In / Create Account toggle */}
           {mode !== "verify" && (
             <View style={[styles.toggle, { backgroundColor: colors.muted }]}>
               <Pressable
                 onPress={() => { setMode("signin"); setError(""); }}
                 style={[styles.toggleBtn, mode === "signin" && [styles.toggleActive, { backgroundColor: colors.card }]]}
               >
-                <Text style={[styles.toggleText, { color: mode === "signin" ? colors.foreground : colors.mutedForeground, fontFamily: mode === "signin" ? "Inter_600SemiBold" : "Inter_400Regular" }]}>
+                <Text style={[styles.toggleText, {
+                  color: mode === "signin" ? colors.foreground : colors.mutedForeground,
+                  fontFamily: mode === "signin" ? "Inter_600SemiBold" : "Inter_400Regular",
+                }]}>
                   Sign In
                 </Text>
               </Pressable>
@@ -128,13 +182,51 @@ export default function SignInScreen() {
                 onPress={() => { setMode("signup"); setError(""); }}
                 style={[styles.toggleBtn, mode === "signup" && [styles.toggleActive, { backgroundColor: colors.card }]]}
               >
-                <Text style={[styles.toggleText, { color: mode === "signup" ? colors.foreground : colors.mutedForeground, fontFamily: mode === "signup" ? "Inter_600SemiBold" : "Inter_400Regular" }]}>
+                <Text style={[styles.toggleText, {
+                  color: mode === "signup" ? colors.foreground : colors.mutedForeground,
+                  fontFamily: mode === "signup" ? "Inter_600SemiBold" : "Inter_400Regular",
+                }]}>
                   Create Account
                 </Text>
               </Pressable>
             </View>
           )}
 
+          {/* Google sign-in button (only on sign-in / sign-up modes) */}
+          {mode !== "verify" && (
+            <Pressable
+              style={({ pressed }) => [
+                styles.googleBtn,
+                { borderColor: colors.border, backgroundColor: colors.card, opacity: pressed || googleLoading ? 0.7 : 1 },
+              ]}
+              onPress={onGoogleSignIn}
+              disabled={googleLoading || loading}
+            >
+              {googleLoading ? (
+                <ActivityIndicator size="small" color="#4285F4" />
+              ) : (
+                <>
+                  <View style={styles.googleIconWrap}>
+                    <GoogleIcon />
+                  </View>
+                  <Text style={[styles.googleText, { color: colors.foreground }]}>
+                    Continue with Google
+                  </Text>
+                </>
+              )}
+            </Pressable>
+          )}
+
+          {/* OR divider */}
+          {mode !== "verify" && (
+            <View style={styles.dividerRow}>
+              <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
+              <Text style={[styles.dividerText, { color: colors.mutedForeground }]}>or</Text>
+              <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
+            </View>
+          )}
+
+          {/* Email / password / OTP fields */}
           {mode === "verify" ? (
             <View style={[styles.inputGroup, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <Text style={[styles.inputLabel, { color: colors.mutedForeground }]}>Verification Code</Text>
@@ -194,13 +286,18 @@ export default function SignInScreen() {
           )}
 
           <Pressable
-            style={({ pressed }) => [styles.submitBtn, { backgroundColor: colors.primary, opacity: pressed || loading ? 0.85 : 1 }]}
+            style={({ pressed }) => [
+              styles.submitBtn,
+              { backgroundColor: colors.primary, opacity: pressed || loading ? 0.85 : 1 },
+            ]}
             onPress={mode === "verify" ? onVerify : mode === "signin" ? onSignIn : onSignUp}
-            disabled={loading}
+            disabled={loading || googleLoading}
           >
             {loading
               ? <ActivityIndicator color="#FFFFFF" />
-              : <Text style={styles.submitText}>{mode === "verify" ? "Verify Email" : mode === "signin" ? "Sign In" : "Create Account"}</Text>}
+              : <Text style={styles.submitText}>
+                  {mode === "verify" ? "Verify Email" : mode === "signin" ? "Sign In with Email" : "Create Account"}
+                </Text>}
           </Pressable>
 
           {mode === "verify" && (
@@ -226,6 +323,21 @@ const styles = StyleSheet.create({
   toggleBtn: { flex: 1, paddingVertical: 10, alignItems: "center", borderRadius: 9 },
   toggleActive: { shadowColor: "#000", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.08, shadowRadius: 3, elevation: 1 },
   toggleText: { fontSize: 14 },
+  googleBtn: {
+    height: 52,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+    paddingHorizontal: 20,
+  },
+  googleIconWrap: { width: 20, alignItems: "center" },
+  googleText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  dividerRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  dividerLine: { flex: 1, height: 1 },
+  dividerText: { fontSize: 13, fontFamily: "Inter_400Regular" },
   inputGroup: { borderRadius: 14, borderWidth: 1, overflow: "hidden", padding: 4 },
   inputRow: { padding: 12, gap: 4 },
   inputLabel: { fontSize: 11, fontFamily: "Inter_500Medium", letterSpacing: 0.4, textTransform: "uppercase" },
