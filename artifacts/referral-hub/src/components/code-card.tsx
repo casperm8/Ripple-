@@ -1,12 +1,10 @@
 import { useState } from "react";
-import { Code, ClaimResult } from "@workspace/api-client-react";
+import { Code, ClaimResult, useClaimCode, useDeleteCode } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Check, Copy, ExternalLink, Gift, Clock, Trash } from "lucide-react";
-import { useClaimCode, useDeleteCode } from "@workspace/api-client-react";
+import { Check, Copy, Trash2, Tag } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
+import { getCategoryColor, fmtCategory } from "@/lib/categories";
 
 export function CodeCard({
   code,
@@ -23,7 +21,11 @@ export function CodeCard({
   const [revealedValue, setRevealedValue] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
+  const catColor = getCategoryColor(code.category);
   const isAvailable = code.claimCount < code.maxClaims && !code.isExpired;
+  const slotsLeft = code.maxClaims - code.claimCount;
+  const pct = Math.min((code.claimCount / code.maxClaims) * 100, 100);
+  const isFull = slotsLeft <= 0;
 
   const handleClaim = () => {
     claimMutation.mutate(
@@ -31,17 +33,13 @@ export function CodeCard({
       {
         onSuccess: (data: ClaimResult) => {
           setRevealedValue(data.code);
-          toast({ title: "Code Claimed!", description: "You can now use this code." });
+          toast({ title: "Code Unlocked!", description: "Your code is ready to use." });
           queryClient.invalidateQueries({ queryKey: ["/api/codes"] });
           queryClient.invalidateQueries({ queryKey: ["/api/users/me/codes"] });
           queryClient.invalidateQueries({ queryKey: ["/api/users/me/claims"] });
         },
         onError: (err: any) => {
-          toast({
-            title: "Claim Failed",
-            description: err.message || "Failed to claim code.",
-            variant: "destructive",
-          });
+          toast({ title: "Claim Failed", description: err.message || "Failed to claim code.", variant: "destructive" });
         },
       }
     );
@@ -52,11 +50,12 @@ export function CodeCard({
       await navigator.clipboard.writeText(revealedValue);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-      toast({ title: "Copied to clipboard!" });
+      toast({ title: "Copied!" });
     }
   };
 
   const handleDelete = () => {
+    if (!confirm("Remove this code?")) return;
     deleteMutation.mutate(
       { id: code.id },
       {
@@ -71,72 +70,122 @@ export function CodeCard({
   };
 
   return (
-    <Card className="flex flex-col h-full hover:shadow-md transition-shadow duration-200">
-      <CardHeader className="pb-3 flex flex-row justify-between items-start">
-        <div className="space-y-1.5">
-          <Badge variant="outline" className="text-xs bg-secondary mb-1">
-            {code.category}
-          </Badge>
-          <h3 className="font-semibold text-lg leading-tight line-clamp-2" title={code.title}>
+    <div
+      className="flex flex-col bg-card border rounded-xl overflow-hidden hover:shadow-md transition-shadow duration-200"
+      style={{ borderLeftWidth: 3, borderLeftColor: catColor }}
+    >
+      <div className="flex-1 p-4 space-y-3">
+        {/* Top row */}
+        <div className="flex items-center justify-between gap-2">
+          <div
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold"
+            style={{ backgroundColor: catColor + "18", color: catColor }}
+          >
+            <span
+              className="w-1.5 h-1.5 rounded-full"
+              style={{ backgroundColor: catColor }}
+            />
+            {fmtCategory(code.category)}
+          </div>
+          <div className="flex items-center gap-2">
+            {!isFull && !code.isExpired && (
+              <span className="text-xs text-muted-foreground font-medium">{slotsLeft} left</span>
+            )}
+            {(isFull || code.isExpired) && (
+              <span className="text-xs font-semibold text-destructive">
+                {code.isExpired ? "Expired" : "Full"}
+              </span>
+            )}
+            {code.isMine && showActions && (
+              <button
+                onClick={handleDelete}
+                disabled={deleteMutation.isPending}
+                className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
+                data-testid={`btn-delete-${code.id}`}
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Title + description */}
+        <div>
+          <h3 className="font-semibold text-base leading-snug line-clamp-1 text-foreground mb-1">
             {code.title}
           </h3>
-          <p className="text-sm text-muted-foreground line-clamp-2">
+          <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
             {code.description}
           </p>
         </div>
-        {code.isMine && showActions && (
-          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0 -mt-2 -mr-2" onClick={handleDelete} data-testid={`btn-delete-${code.id}`}>
-            <Trash className="w-4 h-4" />
-          </Button>
-        )}
-      </CardHeader>
 
-      <CardContent className="flex-1 pb-4">
-        <div className="flex items-center gap-4 text-xs text-muted-foreground mb-4">
-          <span className="flex items-center gap-1">
-            <Gift className="w-3 h-3" />
-            {code.maxClaims - code.claimCount} claims left
-          </span>
-          {code.expiresAt && (
-            <span className="flex items-center gap-1 text-orange-600">
-              <Clock className="w-3 h-3" />
-              Expires {new Date(code.expiresAt).toLocaleDateString()}
-            </span>
-          )}
-        </div>
-
+        {/* Revealed / placeholder */}
         {revealedValue ? (
-          <div className="flex items-center gap-2 p-3 bg-secondary/50 border border-secondary rounded-lg">
-            <code className="text-sm font-mono flex-1 text-center font-bold tracking-wider text-primary">
+          <div
+            className="flex items-center gap-2 px-3 py-2 rounded-lg"
+            style={{ backgroundColor: catColor + "12" }}
+          >
+            <Tag className="w-3.5 h-3.5 shrink-0" style={{ color: catColor }} />
+            <code
+              className="text-sm font-bold tracking-widest flex-1"
+              style={{ color: catColor }}
+            >
               {revealedValue}
             </code>
-            <Button variant="ghost" size="icon" onClick={handleCopy} className="h-8 w-8 shrink-0">
-              {copied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
-            </Button>
+            <button
+              onClick={handleCopy}
+              className="p-1 rounded hover:bg-black/5 transition-colors"
+            >
+              {copied
+                ? <Check className="w-3.5 h-3.5 text-green-600" />
+                : <Copy className="w-3.5 h-3.5 text-muted-foreground" />}
+            </button>
           </div>
         ) : code.isClaimedByMe ? (
-          <div className="text-center p-3 bg-green-50 text-green-700 rounded-lg text-sm font-medium border border-green-200">
-            Already Claimed (See My Claims)
+          <div
+            className="px-3 py-2 rounded-lg text-xs font-semibold text-center"
+            style={{ backgroundColor: catColor + "10", color: catColor }}
+          >
+            Already claimed — see My Claims
           </div>
         ) : (
-          <div className="h-14 flex items-center justify-center rounded-lg border border-dashed bg-muted/30">
-            <span className="text-muted-foreground font-mono tracking-widest text-sm font-medium">••••••••••••</span>
+          <div className="h-9 flex items-center justify-center rounded-lg border border-dashed bg-muted/30">
+            <span className="text-muted-foreground font-mono tracking-widest text-xs">••••••••</span>
           </div>
         )}
-      </CardContent>
 
+        {/* Progress */}
+        <div className="space-y-1">
+          <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+            <div
+              className="h-full rounded-full transition-all"
+              style={{
+                width: `${pct}%`,
+                backgroundColor: isFull ? "hsl(var(--destructive))" : catColor,
+              }}
+            />
+          </div>
+          <div className="flex justify-between text-xs text-muted-foreground">
+            <span>{code.posterName}</span>
+            <span>{code.claimCount}/{code.maxClaims} claimed</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Claim button */}
       {showActions && !revealedValue && !code.isClaimedByMe && !code.isMine && (
-        <CardFooter className="pt-0">
+        <div className="px-4 pb-4">
           <Button
-            className="w-full font-semibold"
+            className="w-full font-semibold text-sm h-9"
             disabled={!isAvailable || claimMutation.isPending}
             onClick={handleClaim}
             data-testid={`btn-claim-${code.id}`}
+            style={isAvailable ? { backgroundColor: catColor, color: "white" } : {}}
           >
-            {claimMutation.isPending ? "Claiming..." : isAvailable ? "Claim Code" : "Unavailable"}
+            {claimMutation.isPending ? "Unlocking…" : isAvailable ? "Get Code" : "Unavailable"}
           </Button>
-        </CardFooter>
+        </div>
       )}
-    </Card>
+    </div>
   );
 }
