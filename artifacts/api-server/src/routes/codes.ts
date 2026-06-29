@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { getAuth } from "@clerk/express";
 import { db, usersTable, codesTable, claimsTable } from "@workspace/db";
-import { eq, and, gte, ilike, sql, or } from "drizzle-orm";
+import { eq, and, gte, ilike, sql, or, inArray } from "drizzle-orm";
 import { requireUser } from "./users";
 import { CreateCodeBody } from "@workspace/api-zod";
 
@@ -21,7 +21,7 @@ router.get("/", async (req, res) => {
   let countQuery = db.select({ count: sql<number>`count(*)::int` }).from(codesTable).$dynamic();
 
   const conditions = [];
-  if (category) conditions.push(eq(codesTable.category, category));
+  if (category) conditions.push(eq(codesTable.category, category.toLowerCase()));
   if (search) conditions.push(or(
     ilike(codesTable.title, `%${search}%`),
     ilike(codesTable.description, `%${search}%`),
@@ -50,7 +50,7 @@ router.get("/", async (req, res) => {
 
   const userIds = [...new Set(codes.map(c => c.userId))];
   const users = userIds.length > 0
-    ? await db.select().from(usersTable).where(sql`${usersTable.id} = ANY(${sql.raw(`ARRAY[${userIds.map(id => `'${id}'`).join(",")}]::text[]`)})`)
+    ? await db.select().from(usersTable).where(inArray(usersTable.id, userIds))
     : [];
   const userMap = Object.fromEntries(users.map(u => [u.id, u]));
 
@@ -111,7 +111,7 @@ router.post("/", async (req, res) => {
     title,
     description,
     code,
-    category,
+    category: category.toLowerCase(),
     maxClaims,
     expiresAt: expiresAt ? new Date(expiresAt) : undefined,
   }).returning();

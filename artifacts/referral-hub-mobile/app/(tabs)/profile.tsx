@@ -23,7 +23,7 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const { isSignedIn, signOut } = useAuth();
   const { user } = useUser();
-  const meQ = useGetMe();
+  const meQ = useGetMe({ query: { enabled: !!isSignedIn } });
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const botPad = Platform.OS === "web" ? 34 : insets.bottom;
@@ -127,23 +127,36 @@ export default function ProfileScreen() {
 
         {/* Upgrade card */}
         {!isPro && (
-          <LinearGradient
-            colors={["#4338CA", "#7C3AED"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.upgradeCard}
+          <Pressable
+            onPress={() => {
+              if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              Alert.alert(
+                "Upgrade to Pro",
+                "Unlimited claims, unlimited posts, and no ads.\n\nPayment integration coming soon!",
+                [{ text: "OK" }],
+              );
+            }}
           >
-            <View style={styles.upgradeLeft}>
-              <View style={styles.upgradeIconWrap}>
-                <Feather name="zap" size={18} color="#FBBF24" />
-              </View>
-              <View>
-                <Text style={styles.upgradeTitle}>Upgrade to Pro</Text>
-                <Text style={styles.upgradeDesc}>Unlimited claims · No ads · Priority</Text>
-              </View>
-            </View>
-            <Feather name="arrow-right" size={18} color="rgba(255,255,255,0.7)" />
-          </LinearGradient>
+            {({ pressed }) => (
+              <LinearGradient
+                colors={["#4338CA", "#7C3AED"]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={[styles.upgradeCard, { opacity: pressed ? 0.85 : 1 }]}
+              >
+                <View style={styles.upgradeLeft}>
+                  <View style={styles.upgradeIconWrap}>
+                    <Feather name="zap" size={18} color="#FBBF24" />
+                  </View>
+                  <View>
+                    <Text style={styles.upgradeTitle}>Upgrade to Pro</Text>
+                    <Text style={styles.upgradeDesc}>Unlimited claims · No ads · Priority</Text>
+                  </View>
+                </View>
+                <Feather name="arrow-right" size={18} color="rgba(255,255,255,0.7)" />
+              </LinearGradient>
+            )}
+          </Pressable>
         )}
 
         {/* Menu */}

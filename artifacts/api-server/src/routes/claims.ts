@@ -21,11 +21,7 @@ router.post("/:id/claim", async (req, res) => {
     return;
   }
 
-  if (code.claimCount >= code.maxClaims) {
-    res.status(410).json({ error: "This code has no remaining slots" });
-    return;
-  }
-
+  // Idempotent: return existing claim without consuming quota
   const [existingClaim] = await db.select().from(claimsTable)
     .where(and(eq(claimsTable.codeId, id), eq(claimsTable.userId, user.id))).limit(1);
 
@@ -39,6 +35,7 @@ router.post("/:id/claim", async (req, res) => {
     return;
   }
 
+  // Check daily quota for free users
   const isPro = user.tier === "pro";
   if (!isPro) {
     const dayStart = new Date();
@@ -55,14 +52,25 @@ router.post("/:id/claim", async (req, res) => {
     }
   }
 
+  // Atomic claim: increment claimCount only while still under maxClaims.
+  // This conditional UPDATE prevents exceeding the slot cap even under concurrent requests.
+  const [updatedCode] = await db.update(codesTable)
+    .set({ claimCount: sql`${codesTable.claimCount} + 1` })
+    .where(and(
+      eq(codesTable.id, id),
+      sql`${codesTable.claimCount} < ${code.maxClaims}`,
+    ))
+    .returning();
+
+  if (!updatedCode) {
+    res.status(410).json({ error: "This code has no remaining slots" });
+    return;
+  }
+
   const [claim] = await db.insert(claimsTable).values({
     codeId: id,
     userId: user.id,
   }).returning();
-
-  await db.update(codesTable)
-    .set({ claimCount: sql`${codesTable.claimCount} + 1` })
-    .where(eq(codesTable.id, id));
 
   res.json({
     codeId: code.id,

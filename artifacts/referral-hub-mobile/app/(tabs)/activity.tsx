@@ -32,8 +32,8 @@ export default function ActivityScreen() {
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
 
-  const codesQ = useGetMyCodes({ limit: 50 });
-  const claimsQ = useGetMyClaims({ limit: 50 });
+  const codesQ = useGetMyCodes({ limit: 50 }, { query: { enabled: !!isSignedIn } });
+  const claimsQ = useGetMyClaims({ limit: 50 }, { query: { enabled: !!isSignedIn } });
   const deleteMut = useDeleteCode();
 
   if (!isSignedIn) {

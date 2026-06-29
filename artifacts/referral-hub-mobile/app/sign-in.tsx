@@ -81,7 +81,7 @@ export default function SignInScreen() {
     setError("");
     try {
       const { createdSessionId, setActive } = await startFlow({
-        redirectUrl: Linking.createURL("/(tabs)", { scheme: "referral-hub-mobile" }),
+        redirectUrl: Linking.createURL("/", { scheme: "referral-hub-mobile" }),
       });
       if (createdSessionId && setActive) {
         await setActive({ session: createdSessionId });
