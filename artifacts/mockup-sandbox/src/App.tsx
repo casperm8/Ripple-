@@ -446,6 +446,116 @@ function ExportButton({ modules }: { modules: ModuleMap }) {
   );
 }
 
+function BoardCopyLinkButton({
+  board,
+}: {
+  board: (typeof RIPPLE_BOARDS)[number];
+}) {
+  const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleCopy = useCallback(async () => {
+    const basePath = getBasePath();
+    const url = `${window.location.origin}${basePath}/preview/${board.path}`;
+
+    const showResult = (success: boolean) => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+      if (success) {
+        setCopied(true);
+        timerRef.current = setTimeout(() => setCopied(false), 2000);
+      } else {
+        setCopyFailed(true);
+        timerRef.current = setTimeout(() => setCopyFailed(false), 2000);
+      }
+    };
+
+    try {
+      await navigator.clipboard.writeText(url);
+      showResult(true);
+    } catch {
+      // Fallback for browsers that block the Clipboard API
+      const ta = document.createElement("textarea");
+      ta.value = url;
+      ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      showResult(ok);
+    }
+  }, [board]);
+
+  return (
+    <button
+      onClick={handleCopy}
+      aria-label={copied ? "Link copied!" : copyFailed ? "Copy failed" : `Copy link to ${board.title}`}
+      title={copied ? "Link copied!" : copyFailed ? "Copy failed" : `Copy link to ${board.title}`}
+      style={{
+        fontFamily: "'Nunito', sans-serif",
+        fontWeight: 700,
+        fontSize: 12,
+        color: copied ? "#16A34A" : copyFailed ? "#DC2626" : board.color,
+        background: copied ? "#16A34A18" : copyFailed ? "#DC262618" : board.color + "12",
+        border: "none",
+        borderRadius: 6,
+        padding: "4px 10px",
+        cursor: "pointer",
+        transition: "background 0.2s, color 0.2s",
+        whiteSpace: "nowrap",
+        display: "flex",
+        alignItems: "center",
+        gap: 4,
+        lineHeight: 1,
+      }}
+    >
+      {copied ? (
+        <>✓ Copied!</>
+      ) : copyFailed ? (
+        <>✗ Failed</>
+      ) : (
+        <>
+          <svg
+            width="11"
+            height="11"
+            viewBox="0 0 16 16"
+            fill="none"
+            style={{ flexShrink: 0 }}
+          >
+            <path
+              d="M6.5 3.5H3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3.5"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+            <path
+              d="M9.5 1.5h5v5"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M14.5 1.5 8 8"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+          </svg>
+          Link
+        </>
+      )}
+    </button>
+  );
+}
+
 function RippleCanvasGallery({ modules }: { modules: ModuleMap }) {
   const basePath = getBasePath();
 
@@ -548,6 +658,7 @@ function RippleCanvasGallery({ modules }: { modules: ModuleMap }) {
                   </div>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <BoardCopyLinkButton board={board} />
                   <BoardDownloadButton board={board} modules={modules} />
                   <a
                     href={iframeUrl}
