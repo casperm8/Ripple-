@@ -1,3 +1,15 @@
+/**
+ * Design tokens for the Referral Hub mobile app.
+ *
+ * NOTE — gradient headers:
+ *   The blue LinearGradient headers across the tab screens use fixed Ripple
+ *   brand colors ["#0369A1", "#0284C7", "#0EA5E9"] and intentionally do NOT
+ *   adapt to the device color scheme. White Nunito headings on that blue
+ *   gradient pass WCAG AA contrast in both light and dark mode, and the deep
+ *   blue-to-dark-background transition in dark mode is more cohesive than
+ *   the light-mode counterpart. The card/background tokens below DO switch
+ *   palettes via useColors() → useColorScheme().
+ */
 const colors = {
   light: {
     text: "#0F172A",
