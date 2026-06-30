@@ -37,7 +37,7 @@ export default function ProfileScreen() {
           </View>
         </LinearGradient>
         <View style={[styles.gateSheet, { backgroundColor: colors.background }]}>
-          <Text style={[styles.gateTitle, { color: colors.foreground }]}>Your Profile</Text>
+          <Text style={[styles.gateTitle, { color: colors.foreground }]} maxFontSizeMultiplier={1.4}>Your Profile</Text>
           <Text style={[styles.gateSub, { color: colors.mutedForeground }]}>
             Sign in to manage your account and track your activity.
           </Text>
@@ -90,7 +90,7 @@ export default function ProfileScreen() {
             <Text style={styles.avatarInitial}>{initial}</Text>
           </View>
         </View>
-        <Text style={styles.headerName}>{name}</Text>
+        <Text style={styles.headerName} maxFontSizeMultiplier={1.4}>{name}</Text>
         <Text style={styles.headerEmail}>{email}</Text>
         <View style={[styles.tierBadge, { backgroundColor: isPro ? "#FBBF24" : "rgba(255,255,255,0.2)" }]}>
           {isPro && <Feather name="zap" size={11} color="#92400E" />}
@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
   },
   avatar: { flex: 1, borderRadius: 36, backgroundColor: "rgba(255,255,255,0.25)", alignItems: "center", justifyContent: "center" },
   avatarInitial: { fontSize: 28, fontFamily: "Inter_700Bold", color: "#FFFFFF" },
-  headerName: { fontSize: 20, fontFamily: "Nunito_800ExtraBold", color: "#FFFFFF", letterSpacing: -0.3, lineHeight: 26 },
+  headerName: { fontSize: 20, fontFamily: "Nunito_800ExtraBold", color: "#FFFFFF", letterSpacing: -0.3 },
   headerEmail: { fontSize: 13, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.65)" },
   tierBadge: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 99, marginTop: 4 },
   tierText: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
   gateGrad: { height: 220, alignItems: "center", justifyContent: "flex-end", paddingBottom: 28 },
   gateAvatar: { width: 80, height: 80, borderRadius: 40, backgroundColor: "rgba(255,255,255,0.2)", alignItems: "center", justifyContent: "center" },
   gateSheet: { flex: 1, paddingHorizontal: 32, paddingTop: 32, gap: 14, alignItems: "center" },
-  gateTitle: { fontSize: 22, fontFamily: "Nunito_800ExtraBold", textAlign: "center", lineHeight: 28 },
+  gateTitle: { fontSize: 22, fontFamily: "Nunito_800ExtraBold", textAlign: "center" },
   gateSub: { fontSize: 15, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 22 },
   gateBtn: { width: "100%", height: 50, borderRadius: 12, alignItems: "center", justifyContent: "center", marginTop: 8 },
   gateBtnText: { fontSize: 16, fontFamily: "Inter_600SemiBold" },

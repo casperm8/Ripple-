@@ -88,7 +88,7 @@ export default function BrowseScreen() {
             </View>
             <Text style={styles.logoText}>Ripple</Text>
           </View>
-          <Text style={styles.heroTitle}>Browse Codes</Text>
+          <Text style={styles.heroTitle} maxFontSizeMultiplier={1.4}>Browse Codes</Text>
           <Text style={styles.heroSub}>
             {data?.total != null ? `${data.total} referral codes available` : "Find deals, save money"}
           </Text>
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   logoText: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "rgba(255,255,255,0.85)", letterSpacing: 0.3 },
-  heroTitle: { fontSize: 26, fontFamily: "Nunito_800ExtraBold", color: "#FFFFFF", letterSpacing: -0.5, lineHeight: 32 },
+  heroTitle: { fontSize: 26, fontFamily: "Nunito_800ExtraBold", color: "#FFFFFF", letterSpacing: -0.5 },
   heroSub: { fontSize: 14, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.65)" },
   searchWrap: {
     flexDirection: "row",

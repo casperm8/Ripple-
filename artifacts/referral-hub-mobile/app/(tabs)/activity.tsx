@@ -45,7 +45,7 @@ export default function ActivityScreen() {
           </View>
         </LinearGradient>
         <View style={[styles.gateSheet, { backgroundColor: colors.background }]}>
-          <Text style={[styles.gateTitle, { color: colors.foreground }]}>Your Activity</Text>
+          <Text style={[styles.gateTitle, { color: colors.foreground }]} maxFontSizeMultiplier={1.4}>Your Activity</Text>
           <Text style={[styles.gateSub, { color: colors.mutedForeground }]}>
             Sign in to track your posted codes and claimed rewards.
           </Text>
@@ -85,7 +85,7 @@ export default function ActivityScreen() {
         end={{ x: 1, y: 1 }}
         style={[styles.header, { paddingTop: topPad + 12 }]}
       >
-        <Text style={styles.headerTitle}>Activity</Text>
+        <Text style={styles.headerTitle} maxFontSizeMultiplier={1.4}>Activity</Text>
 
         {/* Segmented control */}
         <View style={styles.segWrap}>
@@ -184,7 +184,7 @@ export default function ActivityScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: { paddingHorizontal: 20, paddingBottom: 16, gap: 16 },
-  headerTitle: { fontSize: 26, fontFamily: "Nunito_800ExtraBold", color: "#FFFFFF", letterSpacing: -0.5, lineHeight: 32 },
+  headerTitle: { fontSize: 26, fontFamily: "Nunito_800ExtraBold", color: "#FFFFFF", letterSpacing: -0.5 },
   segWrap: { flexDirection: "row", backgroundColor: "rgba(255,255,255,0.15)", borderRadius: 12, padding: 4, gap: 4 },
   segBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 9, borderRadius: 10 },
   segActive: { backgroundColor: "#FFFFFF" },
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
   gateGrad: { height: 200, alignItems: "center", justifyContent: "flex-end", paddingBottom: 28 },
   gateIcon: { width: 72, height: 72, borderRadius: 36, backgroundColor: "rgba(255,255,255,0.2)", alignItems: "center", justifyContent: "center" },
   gateSheet: { flex: 1, paddingHorizontal: 32, paddingTop: 32, gap: 14, alignItems: "center" },
-  gateTitle: { fontSize: 22, fontFamily: "Nunito_800ExtraBold", textAlign: "center", lineHeight: 28 },
+  gateTitle: { fontSize: 22, fontFamily: "Nunito_800ExtraBold", textAlign: "center" },
   gateSub: { fontSize: 15, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 22 },
   gateBtn: { width: "100%", height: 50, borderRadius: 12, alignItems: "center", justifyContent: "center", marginTop: 8 },
   gateBtnText: { fontSize: 16, fontFamily: "Inter_600SemiBold" },

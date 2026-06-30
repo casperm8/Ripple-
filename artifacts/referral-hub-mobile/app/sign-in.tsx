@@ -217,7 +217,7 @@ export default function SignInScreen() {
           <View style={styles.brandIcon}>
             <RippleIconMark size={36} color="#FFFFFF" />
           </View>
-          <Text style={styles.brandName}>Ripple</Text>
+          <Text style={styles.brandName} maxFontSizeMultiplier={1.4}>Ripple</Text>
           <Text style={styles.brandSub}>
             {mode === "verify" ? "Check your email" : "Every referral creates a ripple"}
           </Text>
@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.2)",
     alignItems: "center", justifyContent: "center", marginBottom: 4,
   },
-  brandName: { fontSize: 24, fontFamily: "Nunito_800ExtraBold", color: "#FFFFFF", letterSpacing: -0.4, lineHeight: 30 },
+  brandName: { fontSize: 24, fontFamily: "Nunito_800ExtraBold", color: "#FFFFFF", letterSpacing: -0.4 },
   brandSub: { fontSize: 14, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.65)" },
   sheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, gap: 14, flex: 1, marginTop: -20 },
   toggle: { flexDirection: "row", borderRadius: 12, padding: 4 },

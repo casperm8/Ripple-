@@ -106,7 +106,7 @@ export default function PostScreen() {
           </View>
         </LinearGradient>
         <View style={[styles.gateSheet, { backgroundColor: colors.background }]}>
-          <Text style={[styles.gateTitle, { color: colors.foreground }]}>Sign in to post</Text>
+          <Text style={[styles.gateTitle, { color: colors.foreground }]} maxFontSizeMultiplier={1.4}>Sign in to post</Text>
           <Text style={[styles.gateSub, { color: colors.mutedForeground }]}>
             Share your referral codes with thousands of users.
           </Text>
@@ -156,7 +156,7 @@ export default function PostScreen() {
         end={{ x: 1, y: 1 }}
         style={[styles.header, { paddingTop: topPad + 12 }]}
       >
-        <Text style={styles.headerTitle}>Share a Code</Text>
+        <Text style={styles.headerTitle} maxFontSizeMultiplier={1.4}>Share a Code</Text>
         <Text style={styles.headerSub}>Help others save money</Text>
       </LinearGradient>
 
@@ -333,12 +333,12 @@ const styles = StyleSheet.create({
   gateGrad: { height: 200, alignItems: "center", justifyContent: "flex-end", paddingBottom: 28 },
   gateIcon: { width: 72, height: 72, borderRadius: 36, backgroundColor: "rgba(255,255,255,0.2)", alignItems: "center", justifyContent: "center" },
   gateSheet: { flex: 1, paddingHorizontal: 32, paddingTop: 32, gap: 14, alignItems: "center" },
-  gateTitle: { fontSize: 22, fontFamily: "Nunito_800ExtraBold", textAlign: "center", lineHeight: 28 },
+  gateTitle: { fontSize: 22, fontFamily: "Nunito_800ExtraBold", textAlign: "center" },
   gateSub: { fontSize: 15, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 22 },
   gateBtn: { width: "100%", height: 50, borderRadius: 12, alignItems: "center", justifyContent: "center", marginTop: 8 },
   gateBtnText: { fontSize: 16, fontFamily: "Inter_600SemiBold" },
   header: { paddingHorizontal: 20, paddingBottom: 20, gap: 4 },
-  headerTitle: { fontSize: 26, fontFamily: "Nunito_800ExtraBold", color: "#FFFFFF", letterSpacing: -0.5, lineHeight: 32 },
+  headerTitle: { fontSize: 26, fontFamily: "Nunito_800ExtraBold", color: "#FFFFFF", letterSpacing: -0.5 },
   headerSub: { fontSize: 14, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.65)" },
   scroll: { padding: 16, gap: 12 },
   section: { borderRadius: 14, padding: 16, borderWidth: 1, gap: 12 },
