@@ -1,5 +1,4 @@
-import { useSSO } from "@clerk/expo";
-import { useSignIn, useSignUp } from "@clerk/expo/legacy";
+import { useSSO, useSignIn, useSignUp } from "@clerk/expo";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import * as AuthSession from "expo-auth-session";
@@ -63,11 +62,17 @@ const gStyles = StyleSheet.create({
   },
 });
 
+function extractClerkErrorMessage(error: unknown, fallback: string): string {
+  if (!error) return fallback;
+  const e = error as Record<string, any>;
+  return e.longMessage ?? e.message ?? fallback;
+}
+
 export default function SignInScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { signIn, setActive: setSignInActive, isLoaded: siLoaded } = useSignIn();
-  const { signUp, setActive: setSuActive, isLoaded: suLoaded } = useSignUp();
+  const { signIn, fetchStatus: siFetchStatus } = useSignIn();
+  const { signUp, fetchStatus: suFetchStatus } = useSignUp();
   const { startSSOFlow } = useSSO();
 
   const [mode, setMode] = useState<Mode>("signin");
@@ -109,45 +114,83 @@ export default function SignInScreen() {
   };
 
   const onSignIn = async () => {
-    if (!siLoaded) return;
-    setLoading(true); setError("");
+    if (siFetchStatus === "fetching") return;
+    setLoading(true);
+    setError("");
     try {
-      const r = await signIn.create({ identifier: email, password });
-      if (r.status === "complete") {
-        await setSignInActive({ session: r.createdSessionId });
+      const { error: createError } = await signIn.create({ identifier: email });
+      if (createError) {
+        setError(extractClerkErrorMessage(createError, "Sign in failed."));
+        return;
+      }
+      const { error: pwError } = await signIn.password({ password });
+      if (pwError) {
+        setError(extractClerkErrorMessage(pwError, "Sign in failed."));
+        return;
+      }
+      if (signIn.status === "complete") {
+        const { error: finalizeError } = await signIn.finalize();
+        if (finalizeError) {
+          setError(extractClerkErrorMessage(finalizeError, "Sign in failed."));
+          return;
+        }
         if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         router.replace("/(tabs)");
       }
     } catch (e: any) {
       setError(e.errors?.[0]?.longMessage ?? e.errors?.[0]?.message ?? "Sign in failed.");
-    } finally { setLoading(false); }
+    } finally {
+      setLoading(false);
+    }
   };
 
   const onSignUp = async () => {
-    if (!suLoaded) return;
-    setLoading(true); setError("");
+    if (suFetchStatus === "fetching") return;
+    setLoading(true);
+    setError("");
     try {
-      await signUp.create({ emailAddress: email, password });
-      await signUp.prepareEmailAddressVerification({ strategy: "email_code" });
+      const { error: createError } = await signUp.password({ emailAddress: email, password });
+      if (createError) {
+        setError(extractClerkErrorMessage(createError, "Sign up failed."));
+        return;
+      }
+      const { error: sendError } = await signUp.verifications.sendEmailCode();
+      if (sendError) {
+        setError(extractClerkErrorMessage(sendError, "Sign up failed."));
+        return;
+      }
       setMode("verify");
     } catch (e: any) {
       setError(e.errors?.[0]?.longMessage ?? e.errors?.[0]?.message ?? "Sign up failed.");
-    } finally { setLoading(false); }
+    } finally {
+      setLoading(false);
+    }
   };
 
   const onVerify = async () => {
-    if (!suLoaded) return;
-    setLoading(true); setError("");
+    if (suFetchStatus === "fetching") return;
+    setLoading(true);
+    setError("");
     try {
-      const r = await signUp.attemptEmailAddressVerification({ code: otp });
-      if (r.status === "complete") {
-        await setSuActive({ session: r.createdSessionId });
+      const { error: verifyError } = await signUp.verifications.verifyEmailCode({ code: otp });
+      if (verifyError) {
+        setError(extractClerkErrorMessage(verifyError, "Verification failed."));
+        return;
+      }
+      if (signUp.status === "complete") {
+        const { error: finalizeError } = await signUp.finalize();
+        if (finalizeError) {
+          setError(extractClerkErrorMessage(finalizeError, "Verification failed."));
+          return;
+        }
         if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         router.replace("/(tabs)");
       }
     } catch (e: any) {
       setError(e.errors?.[0]?.longMessage ?? e.errors?.[0]?.message ?? "Verification failed.");
-    } finally { setLoading(false); }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
