@@ -3,7 +3,7 @@ import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Platform,
@@ -32,6 +32,40 @@ const CATEGORIES: { id: string; icon: keyof typeof Feather.glyphMap }[] = [
   { id: "other",         icon: "grid" },
 ];
 
+const CODE_MAX = 50;
+const CLAIMS_MIN = 1;
+const CLAIMS_MAX = 100;
+
+const VALID_CATEGORY_IDS = new Set(CATEGORIES.map((c) => c.id));
+
+function validateFields(
+  title: string,
+  code: string,
+  description: string,
+  maxClaims: number,
+  category: string,
+) {
+  const errors: Record<string, string> = {};
+  if (!title.trim()) {
+    errors.title = "Title is required.";
+  }
+  if (!code.trim()) {
+    errors.code = "Referral code is required.";
+  } else if (code.trim().length > CODE_MAX) {
+    errors.code = `Code must be ${CODE_MAX} characters or fewer.`;
+  }
+  if (!description.trim()) {
+    errors.description = "Description is required.";
+  }
+  if (maxClaims < CLAIMS_MIN || maxClaims > CLAIMS_MAX) {
+    errors.maxClaims = `Max claims must be between ${CLAIMS_MIN} and ${CLAIMS_MAX}.`;
+  }
+  if (!category || !VALID_CATEGORY_IDS.has(category)) {
+    errors.category = "Please select a category.";
+  }
+  return errors;
+}
+
 export default function PostScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -46,7 +80,22 @@ export default function PostScreen() {
   const [code, setCode] = useState("");
   const [category, setCategory] = useState("shopping");
   const [maxClaims, setMaxClaims] = useState(10);
-  const [error, setError] = useState("");
+  const [serverError, setServerError] = useState("");
+
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+
+  const fieldErrors = useMemo(
+    () => validateFields(title, code, description, maxClaims, category),
+    [title, code, description, maxClaims, category]
+  );
+
+  const isFormValid = Object.keys(fieldErrors).length === 0;
+
+  const touch = (field: string) =>
+    setTouched((prev) => ({ ...prev, [field]: true }));
+
+  const visibleError = (field: string) =>
+    touched[field] ? (fieldErrors[field] ?? "") : "";
 
   if (!isSignedIn) {
     return (
@@ -73,17 +122,29 @@ export default function PostScreen() {
   }
 
   const submit = async () => {
-    setError("");
-    if (!title.trim()) { setError("Title is required"); return; }
-    if (!code.trim()) { setError("Referral code is required"); return; }
-    if (!description.trim()) { setError("Description is required"); return; }
+    setTouched({ title: true, code: true, description: true, maxClaims: true, category: true });
+    if (!isFormValid) return;
+    setServerError("");
     try {
-      await createMutation.mutateAsync({ data: { title: title.trim(), description: description.trim(), code: code.trim(), category, maxClaims } });
+      await createMutation.mutateAsync({
+        data: {
+          title: title.trim(),
+          description: description.trim(),
+          code: code.trim(),
+          category,
+          maxClaims,
+        },
+      });
       if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      setTitle(""); setDescription(""); setCode(""); setCategory("shopping"); setMaxClaims(10);
+      setTitle("");
+      setDescription("");
+      setCode("");
+      setCategory("shopping");
+      setMaxClaims(10);
+      setTouched({});
       router.push("/(tabs)");
     } catch (err: any) {
-      setError(err?.response?.data?.error ?? err?.message ?? "Failed to post. Please try again.");
+      setServerError(err?.response?.data?.error ?? err?.message ?? "Failed to post. Please try again.");
     }
   };
 
@@ -105,18 +166,25 @@ export default function PostScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Code first — most important */}
-        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <View style={[styles.section, { backgroundColor: colors.card, borderColor: visibleError("code") ? colors.destructive : colors.border }]}>
           <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>Referral Code</Text>
           <TextInput
-            style={[styles.codeField, { color: colors.primary, borderBottomColor: colors.border }]}
+            style={[styles.codeField, { color: colors.primary, borderBottomColor: visibleError("code") ? colors.destructive : colors.border }]}
             value={code}
             onChangeText={setCode}
+            onBlur={() => touch("code")}
             placeholder="MYCODE2024"
             placeholderTextColor={colors.border}
             autoCapitalize="characters"
-            maxLength={100}
+            maxLength={CODE_MAX}
           />
-          <Text style={[styles.fieldHint, { color: colors.mutedForeground }]}>The actual code people will claim</Text>
+          {visibleError("code") !== "" ? (
+            <InlineError message={visibleError("code")} color={colors.destructive} />
+          ) : (
+            <Text style={[styles.fieldHint, { color: colors.mutedForeground }]}>
+              The actual code people will claim · max {CODE_MAX} characters
+            </Text>
+          )}
         </View>
 
         {/* Title & description */}
@@ -124,13 +192,17 @@ export default function PostScreen() {
           <View style={styles.fieldGroup}>
             <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>Title</Text>
             <TextInput
-              style={[styles.field, { color: colors.foreground, borderBottomColor: colors.border }]}
+              style={[styles.field, { color: colors.foreground, borderBottomColor: visibleError("title") ? colors.destructive : colors.border }]}
               value={title}
               onChangeText={setTitle}
+              onBlur={() => touch("title")}
               placeholder="e.g. $20 off your first order"
               placeholderTextColor={colors.border}
               maxLength={100}
             />
+            {visibleError("title") !== "" && (
+              <InlineError message={visibleError("title")} color={colors.destructive} />
+            )}
           </View>
           <View style={[styles.fieldDivider, { backgroundColor: colors.muted }]} />
           <View style={styles.fieldGroup}>
@@ -139,6 +211,7 @@ export default function PostScreen() {
               style={[styles.textareaField, { color: colors.foreground }]}
               value={description}
               onChangeText={setDescription}
+              onBlur={() => touch("description")}
               placeholder="Describe the deal and how to use it…"
               placeholderTextColor={colors.border}
               multiline
@@ -146,11 +219,14 @@ export default function PostScreen() {
               maxLength={500}
               textAlignVertical="top"
             />
+            {visibleError("description") !== "" && (
+              <InlineError message={visibleError("description")} color={colors.destructive} />
+            )}
           </View>
         </View>
 
         {/* Category grid */}
-        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <View style={[styles.section, { backgroundColor: colors.card, borderColor: visibleError("category") ? colors.destructive : colors.border }]}>
           <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>Category</Text>
           <View style={styles.catGrid}>
             {CATEGORIES.map(({ id, icon }) => {
@@ -159,7 +235,7 @@ export default function PostScreen() {
               return (
                 <Pressable
                   key={id}
-                  onPress={() => setCategory(id)}
+                  onPress={() => { setCategory(id); touch("category"); }}
                   style={({ pressed }) => [
                     styles.catTile,
                     {
@@ -179,42 +255,54 @@ export default function PostScreen() {
               );
             })}
           </View>
+          {visibleError("category") !== "" && (
+            <InlineError message={visibleError("category")} color={colors.destructive} />
+          )}
         </View>
 
         {/* Max claims stepper */}
-        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <View style={[styles.section, { backgroundColor: colors.card, borderColor: visibleError("maxClaims") ? colors.destructive : colors.border }]}>
           <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>Max Claims</Text>
           <View style={styles.stepperRow}>
             <Pressable
-              onPress={() => setMaxClaims((v) => Math.max(1, v - 1))}
+              onPress={() => { setMaxClaims((v) => Math.max(CLAIMS_MIN, v - 1)); touch("maxClaims"); }}
               style={[styles.stepBtn, { backgroundColor: colors.muted }]}
             >
               <Feather name="minus" size={16} color={colors.foreground} />
             </Pressable>
             <Text style={[styles.stepValue, { color: colors.foreground }]}>{maxClaims}</Text>
             <Pressable
-              onPress={() => setMaxClaims((v) => Math.min(1000, v + 1))}
+              onPress={() => { setMaxClaims((v) => Math.min(CLAIMS_MAX, v + 1)); touch("maxClaims"); }}
               style={[styles.stepBtn, { backgroundColor: colors.muted }]}
             >
               <Feather name="plus" size={16} color={colors.foreground} />
             </Pressable>
             <Text style={[styles.stepHint, { color: colors.mutedForeground }]}>
-              people can claim
+              people can claim · max {CLAIMS_MAX}
             </Text>
           </View>
+          {visibleError("maxClaims") !== "" && (
+            <InlineError message={visibleError("maxClaims")} color={colors.destructive} />
+          )}
         </View>
 
-        {error !== "" && (
+        {serverError !== "" && (
           <View style={[styles.errorBox, { backgroundColor: colors.destructive + "15" }]}>
             <Feather name="alert-circle" size={14} color={colors.destructive} />
-            <Text style={[styles.errorText, { color: colors.destructive }]}>{error}</Text>
+            <Text style={[styles.errorText, { color: colors.destructive }]}>{serverError}</Text>
           </View>
         )}
 
         <Pressable
-          style={({ pressed }) => [styles.submitBtn, { backgroundColor: colors.primary, opacity: pressed || createMutation.isPending ? 0.85 : 1 }]}
+          style={({ pressed }) => [
+            styles.submitBtn,
+            {
+              backgroundColor: colors.primary,
+              opacity: pressed || createMutation.isPending || !isFormValid ? 0.5 : 1,
+            },
+          ]}
           onPress={submit}
-          disabled={createMutation.isPending}
+          disabled={createMutation.isPending || !isFormValid}
         >
           {createMutation.isPending
             ? <ActivityIndicator color="#FFFFFF" />
@@ -226,6 +314,15 @@ export default function PostScreen() {
             )}
         </Pressable>
       </ScrollView>
+    </View>
+  );
+}
+
+function InlineError({ message, color }: { message: string; color: string }) {
+  return (
+    <View style={styles.inlineErrorRow}>
+      <Feather name="alert-circle" size={12} color={color} />
+      <Text style={[styles.inlineErrorText, { color }]}>{message}</Text>
     </View>
   );
 }
@@ -270,6 +367,8 @@ const styles = StyleSheet.create({
   stepHint: { fontSize: 13, fontFamily: "Inter_400Regular" },
   errorBox: { borderRadius: 10, padding: 12, flexDirection: "row", gap: 8, alignItems: "flex-start" },
   errorText: { fontSize: 13, fontFamily: "Inter_400Regular", flex: 1, lineHeight: 18 },
+  inlineErrorRow: { flexDirection: "row", alignItems: "center", gap: 5 },
+  inlineErrorText: { fontSize: 12, fontFamily: "Inter_400Regular", flex: 1, lineHeight: 16 },
   submitBtn: { height: 52, borderRadius: 14, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8, marginTop: 4 },
   submitText: { fontSize: 16, fontFamily: "Inter_600SemiBold", color: "#FFFFFF" },
 });
