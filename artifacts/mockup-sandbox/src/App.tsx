@@ -133,6 +133,11 @@ const RIPPLE_BOARDS = [
   },
 ];
 
+/** Maximum ms to wait for a board to finish rendering before aborting. */
+const RENDER_TIMEOUT_MS = 3000;
+/** Minimum settle time (ms) after images load, to let CSS animations paint. */
+const MIN_SETTLE_MS = 400;
+
 type ExportState = "idle" | "loading" | "done" | "partial" | "error";
 
 function BoardDownloadButton({
@@ -143,10 +148,12 @@ function BoardDownloadButton({
   modules: ModuleMap;
 }) {
   const [state, setState] = useState<ExportState>("idle");
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const containerRef = useRef<HTMLElement | null>(null);
 
   const handleDownload = useCallback(async () => {
     setState("loading");
+    setErrorMsg(null);
     containerRef.current = null;
 
     try {
@@ -164,8 +171,10 @@ function BoardDownloadButton({
       setTimeout(() => setState("idle"), 3000);
     } catch (err) {
       console.error(`PDF export failed for ${board.title}:`, err);
+      const msg = err instanceof Error ? err.message : "Export failed";
+      setErrorMsg(msg);
       setState("error");
-      setTimeout(() => setState("idle"), 4000);
+      setTimeout(() => { setState("idle"); setErrorMsg(null); }, 4000);
     } finally {
       if (containerRef.current?.parentNode) {
         containerRef.current.parentNode.removeChild(containerRef.current);
@@ -199,7 +208,7 @@ function BoardDownloadButton({
         state === "done"
           ? "Downloaded!"
           : state === "error"
-            ? "Export failed"
+            ? (errorMsg ?? "Export failed")
             : `Download ${board.title} as PDF`
       }
       style={{
@@ -237,9 +246,65 @@ function BoardDownloadButton({
   );
 }
 
+/**
+ * Waits until all `<img>` elements inside `container` have loaded (or errored),
+ * then waits an additional MIN_SETTLE_MS for CSS animations to paint.
+ * Rejects with a descriptive error if `timeoutMs` elapses first.
+ */
+function waitForBoardReady(container: HTMLElement, timeoutMs: number): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    let settled = false;
+
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      reject(
+        new Error(
+          `Board render timed out after ${timeoutMs / 1000}s. ` +
+          `The board may have animations or assets that are still loading.`,
+        ),
+      );
+    }, timeoutMs);
+
+    async function settle(): Promise<void> {
+      const images = Array.from(container.querySelectorAll<HTMLImageElement>("img"));
+      const pending = images.filter((img) => !img.complete);
+
+      if (pending.length > 0) {
+        await Promise.all(
+          pending.map(
+            (img) =>
+              new Promise<void>((res) => {
+                img.addEventListener("load", () => res(), { once: true });
+                img.addEventListener("error", () => res(), { once: true });
+              }),
+          ),
+        );
+      }
+
+      await new Promise<void>((res) => setTimeout(res, MIN_SETTLE_MS));
+
+      if (!settled) {
+        settled = true;
+        clearTimeout(timer);
+        resolve();
+      }
+    }
+
+    settle().catch((err) => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timer);
+        reject(err);
+      }
+    });
+  });
+}
+
 async function renderBoardToElement(
   modules: ModuleMap,
   boardPath: string,
+  timeoutMs = RENDER_TIMEOUT_MS,
 ): Promise<HTMLElement> {
   const key = `./components/mockups/${boardPath}.tsx`;
   const loader = modules[key];
@@ -267,7 +332,7 @@ async function renderBoardToElement(
     requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
   });
 
-  await new Promise((r) => setTimeout(r, 600));
+  await waitForBoardReady(container, timeoutMs);
 
   return container;
 }
