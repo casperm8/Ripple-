@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { useDeckConfig } from "../context/DeckConfigContext";
 import type { DeckConfig } from "../context/DeckConfigContext";
+import defaultConfig from "../data/deck-config";
 import Slide11Closing from "./slides/Slide11Closing";
 
 const SLIDE_W = 1920;
@@ -48,7 +49,7 @@ function SlidePreview() {
 
 export default function ConfigPanel() {
   const [, navigate] = useLocation();
-  const { config, setConfig } = useDeckConfig();
+  const { config, setConfig, resetConfig } = useDeckConfig();
 
   const [draft, setDraft] = useState<DeckConfig>({ ...config });
 
@@ -56,6 +57,11 @@ export default function ConfigPanel() {
     const value = e.target.value;
     setDraft((prev) => ({ ...prev, [field]: value }));
     setConfig({ [field]: value });
+  };
+
+  const handleReset = () => {
+    resetConfig();
+    setDraft({ ...defaultConfig });
   };
 
   const fields: { key: keyof DeckConfig; label: string; placeholder: string }[] = [
@@ -115,12 +121,17 @@ export default function ConfigPanel() {
             </div>
           </div>
 
-          <p className="text-xs text-white/30 leading-relaxed mt-auto">
-            Changes appear in the preview instantly. These settings only last for the current browser
-            session — edit{" "}
-            <code className="text-white/50 font-mono">src/data/deck-config.ts</code> to make them
-            permanent.
-          </p>
+          <div className="mt-auto flex flex-col gap-3">
+            <button
+              onClick={handleReset}
+              className="w-full px-3 py-2 rounded-md bg-white/5 hover:bg-white/10 border border-white/10 text-white/50 hover:text-white/70 text-sm font-medium transition-colors cursor-pointer"
+            >
+              Reset to defaults
+            </button>
+            <p className="text-xs text-white/30 leading-relaxed">
+              Settings are saved to your browser and survive page refreshes.
+            </p>
+          </div>
         </aside>
 
         {/* Live preview */}

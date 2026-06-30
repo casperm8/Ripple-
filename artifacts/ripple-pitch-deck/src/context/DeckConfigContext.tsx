@@ -12,18 +12,51 @@ export interface DeckConfig {
 interface DeckConfigContextValue {
   config: DeckConfig;
   setConfig: (patch: Partial<DeckConfig>) => void;
+  resetConfig: () => void;
+}
+
+const STORAGE_KEY = "ripple-deck-config";
+
+function loadFromStorage(): DeckConfig {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      return { ...defaultConfig, ...JSON.parse(raw) };
+    }
+  } catch {
+  }
+  return { ...defaultConfig };
+}
+
+function saveToStorage(config: DeckConfig) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+  } catch {
+  }
 }
 
 const DeckConfigContext = createContext<DeckConfigContextValue | null>(null);
 
 export function DeckConfigProvider({ children }: { children: ReactNode }) {
-  const [config, setConfigState] = useState<DeckConfig>({ ...defaultConfig });
+  const [config, setConfigState] = useState<DeckConfig>(loadFromStorage);
 
   const setConfig = (patch: Partial<DeckConfig>) =>
-    setConfigState((prev) => ({ ...prev, ...patch }));
+    setConfigState((prev) => {
+      const next = { ...prev, ...patch };
+      saveToStorage(next);
+      return next;
+    });
+
+  const resetConfig = () => {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+    }
+    setConfigState({ ...defaultConfig });
+  };
 
   return (
-    <DeckConfigContext.Provider value={{ config, setConfig }}>
+    <DeckConfigContext.Provider value={{ config, setConfig, resetConfig }}>
       {children}
     </DeckConfigContext.Provider>
   );
