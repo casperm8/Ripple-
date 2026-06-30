@@ -2,8 +2,9 @@ import { useAuth, useUser } from "@clerk/expo";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
-import { router } from "expo-router";
-import React from "react";
+import * as WebBrowser from "expo-web-browser";
+import { router, useFocusEffect } from "expo-router";
+import React, { useCallback, useState } from "react";
 import {
   Alert,
   Platform,
@@ -12,11 +13,18 @@ import {
   StyleSheet,
   Text,
   View,
+  ActivityIndicator,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColors } from "@/hooks/useColors";
-import { useGetMe, getGetMeQueryKey } from "@workspace/api-client-react";
+import {
+  useGetMe,
+  getGetMeQueryKey,
+  useGetPlans,
+  useCreateCheckout,
+  useCreateBillingPortal,
+} from "@workspace/api-client-react";
 
 export default function ProfileScreen() {
   const colors = useColors();
@@ -24,9 +32,65 @@ export default function ProfileScreen() {
   const { isSignedIn, signOut } = useAuth();
   const { user } = useUser();
   const meQ = useGetMe({ query: { queryKey: getGetMeQueryKey(), enabled: !!isSignedIn } });
+  const plansQ = useGetPlans({ query: { enabled: !!isSignedIn } });
+
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const [portalLoading, setPortalLoading] = useState(false);
+
+  const checkout = useCreateCheckout();
+  const portal = useCreateBillingPortal();
+
+  useFocusEffect(
+    useCallback(() => {
+      meQ.refetch();
+    }, [])
+  );
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const botPad = Platform.OS === "web" ? 34 : insets.bottom;
+
+  const handleUpgrade = async () => {
+    const plans = plansQ.data;
+    const monthlyPlan = plans?.find((p) => p.interval === "month") ?? plans?.[0];
+    if (!monthlyPlan?.priceId) {
+      Alert.alert("Unavailable", "Plans could not be loaded. Please try again.");
+      return;
+    }
+    if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setCheckoutLoading(true);
+    try {
+      const result = await checkout.mutateAsync({
+        data: {
+          priceId: monthlyPlan.priceId,
+          successUrl: "",
+          cancelUrl: "",
+        },
+      });
+      if (result.url) {
+        await WebBrowser.openBrowserAsync(result.url);
+        meQ.refetch();
+      }
+    } catch {
+      Alert.alert("Error", "Could not start checkout. Please try again.");
+    } finally {
+      setCheckoutLoading(false);
+    }
+  };
+
+  const handleManageBilling = async () => {
+    setPortalLoading(true);
+    try {
+      const result = await portal.mutateAsync();
+      if (result.url) {
+        await WebBrowser.openBrowserAsync(result.url);
+        meQ.refetch();
+      }
+    } catch {
+      Alert.alert("Error", "Could not open billing portal. Please try again.");
+    } finally {
+      setPortalLoading(false);
+    }
+  };
 
   if (!isSignedIn) {
     return (
@@ -78,7 +142,6 @@ export default function ProfileScreen() {
       contentContainerStyle={{ paddingBottom: botPad + 32 }}
       showsVerticalScrollIndicator={false}
     >
-      {/* Gradient header with avatar */}
       <LinearGradient
         colors={["#0369A1", "#0284C7", "#0EA5E9"]}
         start={{ x: 0, y: 0 }}
@@ -101,7 +164,6 @@ export default function ProfileScreen() {
       </LinearGradient>
 
       <View style={styles.body}>
-        {/* Stats */}
         {me && (
           <View style={styles.statsRow}>
             <View style={[styles.statCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -125,42 +187,60 @@ export default function ProfileScreen() {
           </View>
         )}
 
-        {/* Upgrade card */}
         {!isPro && (
-          <Pressable
-            onPress={() => {
-              if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              Alert.alert(
-                "Upgrade to Pro",
-                "Unlimited claims, unlimited posts, and no ads.\n\nPayment integration coming soon!",
-                [{ text: "OK" }],
-              );
-            }}
-          >
+          <Pressable onPress={checkoutLoading ? undefined : handleUpgrade} disabled={checkoutLoading}>
             {({ pressed }) => (
               <LinearGradient
                 colors={["#4338CA", "#7C3AED"]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
-                style={[styles.upgradeCard, { opacity: pressed ? 0.85 : 1 }]}
+                style={[styles.upgradeCard, { opacity: pressed || checkoutLoading ? 0.75 : 1 }]}
               >
                 <View style={styles.upgradeLeft}>
                   <View style={styles.upgradeIconWrap}>
-                    <Feather name="zap" size={18} color="#FBBF24" />
+                    {checkoutLoading ? (
+                      <ActivityIndicator size="small" color="#FBBF24" />
+                    ) : (
+                      <Feather name="zap" size={18} color="#FBBF24" />
+                    )}
                   </View>
                   <View>
-                    <Text style={styles.upgradeTitle}>Upgrade to Pro</Text>
-                    <Text style={styles.upgradeDesc}>Unlimited claims · No ads · Priority</Text>
+                    <Text style={styles.upgradeTitle}>
+                      {checkoutLoading ? "Opening checkout…" : "Upgrade to Pro"}
+                    </Text>
+                    <Text style={styles.upgradeDesc}>$9.99/mo · Unlimited claims · No ads</Text>
                   </View>
                 </View>
-                <Feather name="arrow-right" size={18} color="rgba(255,255,255,0.7)" />
+                {!checkoutLoading && <Feather name="arrow-right" size={18} color="rgba(255,255,255,0.7)" />}
               </LinearGradient>
             )}
           </Pressable>
         )}
 
-        {/* Menu */}
         <View style={[styles.menuCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          {isPro && (
+            <Pressable
+              style={({ pressed }) => [
+                styles.menuItem,
+                { borderBottomColor: colors.border, borderBottomWidth: 1, opacity: pressed ? 0.7 : 1 },
+              ]}
+              onPress={portalLoading ? undefined : handleManageBilling}
+              disabled={portalLoading}
+            >
+              <View style={[styles.menuIconBox, { backgroundColor: colors.primary + "15" }]}>
+                {portalLoading ? (
+                  <ActivityIndicator size="small" color={colors.primary} />
+                ) : (
+                  <Feather name="credit-card" size={16} color={colors.primary} />
+                )}
+              </View>
+              <Text style={[styles.menuLabel, { color: colors.foreground }]}>
+                {portalLoading ? "Opening portal…" : "Manage Billing"}
+              </Text>
+              <Feather name="chevron-right" size={16} color={colors.mutedForeground} />
+            </Pressable>
+          )}
+
           <Pressable
             style={({ pressed }) => [styles.menuItem, { borderBottomColor: colors.border, opacity: pressed ? 0.7 : 1 }]}
             onPress={signOutConfirm}
@@ -206,7 +286,7 @@ const styles = StyleSheet.create({
   statDenom: { fontSize: 16, fontFamily: "Inter_400Regular" },
   statLabel: { fontSize: 12, fontFamily: "Inter_400Regular" },
   upgradeCard: { borderRadius: 14, padding: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  upgradeLeft: { flexDirection: "row", alignItems: "center", gap: 12 },
+  upgradeLeft: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1 },
   upgradeIconWrap: { width: 36, height: 36, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center" },
   upgradeTitle: { fontSize: 15, fontFamily: "Inter_600SemiBold", color: "#FFFFFF" },
   upgradeDesc: { fontSize: 12, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.7)", marginTop: 1 },

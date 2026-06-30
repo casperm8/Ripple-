@@ -7,28 +7,27 @@ const router = Router();
 
 router.get("/plans", async (_req, res) => {
   const rows = await storage.listProductsWithPrices();
-
-  const productsMap = new Map<string, any>();
+  const plans: any[] = [];
   for (const row of rows as any[]) {
-    if (!productsMap.has(row.product_id)) {
-      productsMap.set(row.product_id, {
+    if (row.price_id) {
+      plans.push({
         id: row.product_id,
         name: row.product_name,
-        description: row.product_description,
-        prices: [],
-      });
-    }
-    if (row.price_id) {
-      productsMap.get(row.product_id).prices.push({
-        id: row.price_id,
-        unitAmount: row.unit_amount,
+        description: row.product_description ?? "",
+        priceId: row.price_id,
+        amount: row.unit_amount,
         currency: row.currency,
-        recurring: row.recurring,
+        interval: (row.recurring as any)?.interval ?? "month",
+        features: [
+          "Unlimited daily claims",
+          "Unlimited weekly posts",
+          "Zero ads",
+          "Priority support",
+        ],
       });
     }
   }
-
-  res.json(Array.from(productsMap.values()));
+  res.json(plans);
 });
 
 router.get("/status", async (req, res) => {
@@ -55,7 +54,11 @@ router.post("/checkout", async (req, res) => {
   const user = await requireUser(req, res);
   if (!user) return;
 
-  const { priceId } = req.body as { priceId?: string };
+  const { priceId, successUrl, cancelUrl } = req.body as {
+    priceId?: string;
+    successUrl?: string;
+    cancelUrl?: string;
+  };
   if (!priceId) {
     res.status(400).json({ error: "priceId is required" });
     return;
@@ -72,8 +75,8 @@ router.post("/checkout", async (req, res) => {
   const session = await stripeService.createCheckoutSession(
     customerId,
     priceId,
-    `${host}/checkout/success`,
-    `${host}/checkout/cancel`
+    successUrl || `${host}/checkout/success`,
+    cancelUrl || `${host}/upgrade`
   );
 
   res.json({ url: session.url });
@@ -88,10 +91,11 @@ router.post("/portal", async (req, res) => {
     return;
   }
 
+  const { returnUrl } = req.body as { returnUrl?: string };
   const host = `${req.protocol}://${req.get("host")}`;
   const session = await stripeService.createCustomerPortalSession(
     user.stripeCustomerId,
-    `${host}/`
+    returnUrl ?? `${host}/upgrade`
   );
 
   res.json({ url: session.url });
