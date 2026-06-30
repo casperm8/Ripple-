@@ -1,3 +1,5 @@
+import AnimatedRippleIcon from "./AnimatedRippleIcon";
+
 const S: Record<string, React.CSSProperties> = {
   page: {
     background: "#F0FAFF",
@@ -234,6 +236,184 @@ function VoiceToneSection() {
   );
 }
 
+function MotionSection() {
+  const specRows = [
+    { property: "Duration", value: "2.6 s", note: "Full pulse cycle per ring" },
+    { property: "Easing", value: "ease-in-out", note: "Smooth enter and exit — no abrupt stops" },
+    { property: "Stagger", value: "0.55 s", note: "Delay between ring 1 → 2 → 3" },
+    { property: "Scale", value: "1 → 1.07 → 1", note: "Subtle breath — keeps icon contained" },
+    { property: "Opacity", value: "base → ×0.12 → base", note: "Each ring fades at its own base opacity" },
+    { property: "Repeat", value: "Infinity", note: "Loops forever while icon is visible" },
+    { property: "Reduced-motion", value: "opacity fixed, no scale/animation", note: "Rings shown static; no movement" },
+  ];
+
+  const rings = [
+    { label: "Ring 1 (inner)", delay: "0 s", opacity: "0.70", r: "57% of radius", stroke: "7.1% of size" },
+    { label: "Ring 2 (mid)", delay: "0.55 s", opacity: "0.35", r: "86% of radius", stroke: "5.4% of size" },
+    { label: "Ring 3 (outer)", delay: "1.10 s", opacity: "0.15", r: "96% of radius", stroke: "3.6% of size" },
+  ];
+
+  return (
+    <div style={{ ...S.card, marginBottom: 32 }}>
+      <h2 style={S.sectionTitle}>Motion &amp; Animation</h2>
+
+      <div style={{ display: "grid", gridTemplateColumns: "280px 1fr", gap: 32, marginBottom: 32 }}>
+        <div>
+          <h3 style={S.subSectionTitle}>Live Demo</h3>
+          <div style={{
+            background: "linear-gradient(135deg, #F0FAFF 0%, #E0F4FE 100%)",
+            borderRadius: 16,
+            display: "flex",
+            flexDirection: "column" as const,
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 24,
+            padding: "32px 24px",
+            border: "1px solid #BAE6FD",
+          }}>
+            <AnimatedRippleIcon size={96} color="#0EA5E9" />
+            <div style={{ textAlign: "center" as const }}>
+              <p style={{ fontFamily: "'Nunito', sans-serif", fontWeight: 700, fontSize: 13, color: "#0369A1", margin: "0 0 4px" }}>
+                Ripple-wave animation
+              </p>
+              <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 11, color: "#64748B", margin: 0 }}>
+                3 rings · 2.6 s cycle · 0.55 s stagger
+              </p>
+            </div>
+            <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
+              <div style={{ textAlign: "center" as const }}>
+                <AnimatedRippleIcon size={48} color="#0EA5E9" />
+                <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 10, color: "#94A3B8", margin: "6px 0 0", textAlign: "center" as const }}>48 px</p>
+              </div>
+              <div style={{ textAlign: "center" as const }}>
+                <AnimatedRippleIcon size={32} color="#0EA5E9" />
+                <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 10, color: "#94A3B8", margin: "6px 0 0", textAlign: "center" as const }}>32 px</p>
+              </div>
+              <div style={{ textAlign: "center" as const }}>
+                <AnimatedRippleIcon size={24} color="#0EA5E9" />
+                <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 10, color: "#94A3B8", margin: "6px 0 0", textAlign: "center" as const }}>24 px</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 style={S.subSectionTitle}>Animation Spec</h3>
+          <table style={{ width: "100%", borderCollapse: "collapse" as const, fontFamily: "'Inter', sans-serif", fontSize: 12 }}>
+            <thead>
+              <tr style={{ borderBottom: "2px solid #E2E8F0" }}>
+                {["Property", "Value", "Rationale"].map(h => (
+                  <th key={h} style={{ padding: "7px 10px", textAlign: "left" as const, color: "#64748B", fontWeight: 600, fontSize: 11, letterSpacing: "0.06em", textTransform: "uppercase" as const }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {specRows.map((row, i) => (
+                <tr key={row.property} style={{ borderBottom: "1px solid #F1F5F9", background: i % 2 === 0 ? "#FFFFFF" : "#FAFCFF" }}>
+                  <td style={{ padding: "9px 10px", fontFamily: "'Nunito', sans-serif", fontWeight: 700, color: "#0F172A" }}>{row.property}</td>
+                  <td style={{ padding: "9px 10px", fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "#0EA5E9", whiteSpace: "nowrap" as const }}>{row.value}</td>
+                  <td style={{ padding: "9px 10px", color: "#64748B" }}>{row.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <h3 style={{ ...S.subSectionTitle, marginTop: 24 }}>Per-Ring Values</h3>
+          <table style={{ width: "100%", borderCollapse: "collapse" as const, fontFamily: "'Inter', sans-serif", fontSize: 12 }}>
+            <thead>
+              <tr style={{ borderBottom: "2px solid #E2E8F0" }}>
+                {["Ring", "Delay", "Base Opacity", "Radius", "Stroke"].map(h => (
+                  <th key={h} style={{ padding: "7px 10px", textAlign: "left" as const, color: "#64748B", fontWeight: 600, fontSize: 11, letterSpacing: "0.06em", textTransform: "uppercase" as const }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rings.map((ring, i) => (
+                <tr key={ring.label} style={{ borderBottom: "1px solid #F1F5F9", background: i % 2 === 0 ? "#FFFFFF" : "#FAFCFF" }}>
+                  <td style={{ padding: "9px 10px", fontFamily: "'Nunito', sans-serif", fontWeight: 700, color: "#0F172A", fontSize: 12 }}>{ring.label}</td>
+                  <td style={{ padding: "9px 10px", fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "#0EA5E9" }}>{ring.delay}</td>
+                  <td style={{ padding: "9px 10px", fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "#0EA5E9" }}>{ring.opacity}</td>
+                  <td style={{ padding: "9px 10px", color: "#64748B" }}>{ring.r}</td>
+                  <td style={{ padding: "9px 10px", color: "#64748B" }}>{ring.stroke}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, marginBottom: 28 }}>
+        <div style={{ background: "#F0FFF4", border: "1px solid #BBF7D0", borderRadius: 12, padding: "16px 20px" }}>
+          <h3 style={{ fontFamily: "'Nunito', sans-serif", fontWeight: 800, fontSize: 13, color: "#15803D", margin: "0 0 12px", letterSpacing: "0.06em", textTransform: "uppercase" as const }}>
+            ✓ Animate these
+          </h3>
+          {[
+            "Ripple icon rings (scale + opacity pulse)",
+            "Icon core dot (static — no animation needed)",
+            "Notification badge appear / dismiss (fade in)",
+            "Reward confetti burst (one-shot, non-looping)",
+          ].map((item, i) => (
+            <div key={i} style={{ display: "flex", gap: 8, alignItems: "flex-start", marginBottom: 8 }}>
+              <span style={{ color: "#16A34A", fontWeight: 800, fontSize: 13, flexShrink: 0, marginTop: 1 }}>✓</span>
+              <span style={{ fontFamily: "'Inter', sans-serif", fontSize: 13, color: "#166534" }}>{item}</span>
+            </div>
+          ))}
+        </div>
+
+        <div style={{ background: "#FFF1F2", border: "1px solid #FECDD3", borderRadius: 12, padding: "16px 20px" }}>
+          <h3 style={{ fontFamily: "'Nunito', sans-serif", fontWeight: 800, fontSize: 13, color: "#B91C1C", margin: "0 0 12px", letterSpacing: "0.06em", textTransform: "uppercase" as const }}>
+            ✗ Keep static
+          </h3>
+          {[
+            "Wordmark — 'Ripple' text must never pulse or scale",
+            "Body copy and headings — no motion on text",
+            "Buttons at rest — only animate on hover/press",
+            "Page backgrounds — no breathing or parallax effects",
+          ].map((item, i) => (
+            <div key={i} style={{ display: "flex", gap: 8, alignItems: "flex-start", marginBottom: 8 }}>
+              <span style={{ color: "#DC2626", fontWeight: 800, fontSize: 13, flexShrink: 0, marginTop: 1 }}>✗</span>
+              <span style={{ fontFamily: "'Inter', sans-serif", fontSize: 13, color: "#991B1B" }}>{item}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div style={{
+        background: "#0F172A",
+        borderRadius: 12,
+        padding: 16,
+      }}>
+        <h3 style={{ fontFamily: "'Nunito', sans-serif", fontWeight: 700, fontSize: 12, color: "#94A3B8", letterSpacing: "0.08em", textTransform: "uppercase" as const, margin: "0 0 10px" }}>
+          Framer Motion — canonical implementation
+        </h3>
+        <pre style={{
+          fontFamily: "'JetBrains Mono', monospace",
+          fontSize: 11,
+          color: "#7DD3FC",
+          margin: 0,
+          lineHeight: 1.7,
+          whiteSpace: "pre-wrap" as const,
+        }}>{`const RINGS = [
+  { delay: 0,    baseOpacity: 0.70 },  // inner
+  { delay: 0.55, baseOpacity: 0.35 },  // mid
+  { delay: 1.10, baseOpacity: 0.15 },  // outer
+];
+
+// prefers-reduced-motion: rings shown static, no scale or loop
+const shouldReduce = useReducedMotion();
+
+<motion.circle
+  animate={shouldReduce
+    ? { opacity: ring.baseOpacity }
+    : { opacity: [base, base * 0.12, base], scale: [1, 1.07, 1] }}
+  transition={{ duration: 2.6, delay: ring.delay, repeat: Infinity, ease: "easeInOut" }}
+  style={{ transformBox: "fill-box", transformOrigin: "center" }}
+/>`}</pre>
+      </div>
+    </div>
+  );
+}
+
 function AccessibilitySection() {
   return (
     <div style={S.card}>
@@ -371,6 +551,7 @@ export default function Board4Guidelines() {
       <ColorUsageSection />
       <TypographySection />
       <VoiceToneSection />
+      <MotionSection />
       <AccessibilitySection />
 
       <div style={{ marginTop: 32 }}>
