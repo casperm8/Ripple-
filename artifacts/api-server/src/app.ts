@@ -56,7 +56,25 @@ app.post(
   }
 );
 
-app.use(cors({ credentials: true, origin: true }));
+const allowedOrigins = [
+  ...(process.env.REPLIT_DOMAINS?.split(",").map((d) => `https://${d.trim()}`) ?? []),
+  ...(process.env.ALLOWED_ORIGINS?.split(",").map((o) => o.trim()) ?? []),
+  "http://localhost:3000",
+  "http://localhost:19006",
+];
+
+app.use(
+  cors({
+    credentials: true,
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.some((o) => origin === o || origin.startsWith(o))) {
+        callback(null, true);
+      } else {
+        callback(new Error(`CORS: origin ${origin} not allowed`));
+      }
+    },
+  })
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
