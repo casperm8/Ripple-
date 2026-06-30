@@ -17,3 +17,9 @@ id = "1AxyuPleyUYgaLo1F0G16"
 uri = "file://.local/outputs/Ripple-Rebrand-Pitch-Deck.pptx"
 type = "slides"
 title = "Ripple Rebrand Pitch Deck (PPTX)"
+
+[[outputs]]
+id = "9v2SxG44Yq0wjd_VYBgXt"
+uri = "file://.local/outputs/Ripple-Rebrand-Pitch-Deck.pdf"
+type = "pdf"
+title = "Ripple Rebrand Pitch Deck (PDF)"
