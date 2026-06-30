@@ -40,6 +40,10 @@ args = "canvas-board-copy-link"
 task = "workflow.run"
 args = "mobile-typecheck"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "api-server-typecheck"
+
 [[workflows.workflow]]
 name = "verify-rebrand"
 author = "agent"
@@ -102,6 +106,17 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "cd artifacts/referral-hub-mobile && npx tsc --noEmit"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "api-server-typecheck"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd artifacts/api-server && npx tsc --noEmit"
 
 [workflows.workflow.metadata]
 isValidation = true
