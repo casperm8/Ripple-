@@ -12,9 +12,9 @@
 # Error details
 
 ```
-TimeoutError: locator.elementHandle: Timeout 5000ms exceeded.
+Error: page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at http://localhost/__mockup/preview/ripple/Board2LogoConcepts
 Call log:
-  - waiting for locator('//p[contains(text(),\'32px Favicon Preview\')]/ancestor::div[.//svg[@width=\'32\']][1]')
+  - navigating to "http://localhost/__mockup/preview/ripple/Board2LogoConcepts", waiting until "load"
 
 ```
 
@@ -22,125 +22,28 @@ Call log:
 
 ```yaml
 - generic [ref=e3]:
-  - generic [ref=e4]:
-    - generic [ref=e5]: Board 2 of 4 — Ripple Brand Kit
-    - heading "Logo Concepts" [level=1] [ref=e6]
-  - generic [ref=e7]:
-    - generic [ref=e8]:
-      - heading "A — Wordmark" [level=3] [ref=e9]
-      - paragraph [ref=e10]: "Full logotype: ripple-wave icon + \"Ripple\" in Nunito 800"
-      - generic [ref=e11]:
-        - generic [ref=e12]:
-          - img [ref=e14]:
-            - generic [ref=e19]: Ripple
-          - paragraph [ref=e20]: On white
-        - generic [ref=e21]:
-          - img [ref=e23]:
-            - generic [ref=e28]: Ripple
-          - paragraph [ref=e29]: On dark
-        - generic [ref=e30]:
-          - img [ref=e32]:
-            - generic [ref=e37]: Ripple
-          - paragraph [ref=e38]: On primary
-    - generic [ref=e39]:
-      - heading "B — Icon + Text Horizontal Lockup" [level=3] [ref=e40]
-      - paragraph [ref=e41]: Larger icon with tagline — for headers and profile sections
-      - generic [ref=e42]:
-        - generic [ref=e43]:
-          - img [ref=e45]:
-            - generic [ref=e49]: Ripple
-            - generic [ref=e50]: REFERRAL COMMUNITY
-          - paragraph [ref=e51]: On brand background
-        - generic [ref=e52]:
-          - img [ref=e54]:
-            - generic [ref=e58]: Ripple
-            - generic [ref=e59]: REFERRAL COMMUNITY
-          - paragraph [ref=e60]: On dark
-        - generic [ref=e61]:
-          - img [ref=e63]:
-            - generic [ref=e67]: Ripple
-            - generic [ref=e68]: REFERRAL COMMUNITY
-          - paragraph [ref=e69]: On white
-  - generic [ref=e70]:
-    - generic [ref=e71]:
-      - heading "C — Icon Only Mark" [level=3] [ref=e72]
-      - paragraph [ref=e73]: Concentric arcs / ripple motif — standalone mark and favicon
-      - generic [ref=e74]:
-        - generic [ref=e75]:
-          - img [ref=e77]
-          - paragraph [ref=e82]: On white
-        - generic [ref=e83]:
-          - img [ref=e85]
-          - paragraph [ref=e90]: On bg
-        - generic [ref=e91]:
-          - img [ref=e93]
-          - paragraph [ref=e98]: On dark
-      - generic [ref=e99]:
-        - paragraph [ref=e100]: 32px Favicon Preview
-        - generic [ref=e101]:
-          - img [ref=e103]
-          - img [ref=e109]
-          - img [ref=e115]
-          - generic [ref=e120]: 32 × 32px
-    - generic [ref=e121]:
-      - heading "D — Rounded-Square App Icon" [level=3] [ref=e122]
-      - paragraph [ref=e123]: iOS/Android app store icon — gradient background with white ripple mark
-      - generic [ref=e124]:
-        - generic [ref=e125]:
-          - img [ref=e126]
-          - paragraph [ref=e132]: 120 × 120px
-        - generic [ref=e133]:
-          - img [ref=e134]
-          - paragraph [ref=e140]: 80 × 80px
-        - generic [ref=e141]:
-          - img [ref=e142]
-          - paragraph [ref=e148]: 48 × 48px
-        - generic [ref=e149]:
-          - img [ref=e150]
-          - paragraph [ref=e156]: 32 × 32px
-      - paragraph [ref=e158]:
-        - text: "Gradient:"
-        - strong [ref=e159]: "#38BDF8 → #0284C7"
-        - text: "(135°) · Corner radius: 22.5% · Mark: white"
-  - generic [ref=e160]:
-    - heading "Design Tokens — Export" [level=2] [ref=e161]
-    - generic [ref=e162]:
-      - generic [ref=e163]:
-        - heading "CSS Custom Properties" [level=3] [ref=e164]
-        - generic [ref=e165]: ":root { --ripple-primary: #0EA5E9; --ripple-primary-dark: #0369A1; --ripple-accent: #F97316; --ripple-bg: #F0FAFF; --ripple-surface: #FFFFFF; --ripple-text: #0F172A; --ripple-font-display: 'Nunito', sans-serif; --ripple-font-body: 'Inter', sans-serif; --ripple-radius-sm: 8px; --ripple-radius-md: 12px; --ripple-radius-lg: 20px; --ripple-radius-xl: 28px; /* App icon gradient */ --ripple-icon-grad-from: #38BDF8; --ripple-icon-grad-to: #0284C7; --ripple-icon-radius: 22.5%; /* ~18px on 80px icon */ }"
-      - generic [ref=e166]:
-        - heading "Tailwind Config — theme.extend" [level=3] [ref=e167]
-        - generic [ref=e168]: "// tailwind.config.ts export default { theme: { extend: { colors: { ripple: { primary: '#0EA5E9', 'primary-dark': '#0369A1', accent: '#F97316', bg: '#F0FAFF', surface: '#FFFFFF', text: '#0F172A', }, }, fontFamily: { display: [\"'Nunito'\", 'sans-serif'], body: [\"'Inter'\", 'sans-serif'], }, borderRadius: { 'ripple-sm': '8px', 'ripple-md': '12px', 'ripple-lg': '20px', 'ripple-xl': '28px', }, backgroundImage: { 'ripple-icon': 'linear-gradient(135deg,#38BDF8,#0284C7)', }, }, }, };"
-  - generic [ref=e169]:
-    - generic [ref=e170]:
-      - heading "Single-Color / Monochrome Versions" [level=3] [ref=e171]
-      - paragraph [ref=e172]: For print, embossing, single-ink contexts
-      - generic [ref=e173]:
-        - generic [ref=e174]:
-          - img [ref=e176]:
-            - generic [ref=e181]: Ripple
-          - paragraph [ref=e182]: Monochrome black
-        - generic [ref=e183]:
-          - img [ref=e185]:
-            - generic [ref=e190]: Ripple
-          - paragraph [ref=e191]: Monochrome white
-        - generic [ref=e192]:
-          - img [ref=e194]:
-            - generic [ref=e199]: Ripple
-          - paragraph [ref=e200]: Greyscale mid
-        - generic [ref=e201]:
-          - img [ref=e203]:
-            - generic [ref=e208]: Ripple
-          - paragraph [ref=e209]: Brand blue (single)
-    - generic [ref=e210]:
-      - heading "SVG Source — Wordmark (Export Ready)" [level=3] [ref=e211]
-      - paragraph [ref=e212]: Copy and paste the inline SVG into your project
-      - generic [ref=e213]: <svg width="220" height="48" viewBox="0 0 220 48" fill="none" xmlns="http://www.w3.org/2000/svg"> <!-- Ripple icon mark --> <circle cx="24" cy="24" r="6" fill="#0EA5E9"/> <circle cx="24" cy="24" r="12" stroke="#0EA5E9" stroke-width="2.5" opacity="0.7"/> <circle cx="24" cy="24" r="20" stroke="#0EA5E9" stroke-width="2" opacity="0.35"/> <circle cx="24" cy="24" r="23" stroke="#0EA5E9" stroke-width="1.2" opacity="0.15"/> <!-- Wordmark --> <text x="54" y="34" font-family="'Nunito', sans-serif" font-weight="800" font-size="28" fill="#0F172A" letter-spacing="-0.5">Ripple</text> </svg>
+  - generic [ref=e6]:
+    - heading "This page isn’t working" [level=1] [ref=e7]
+    - paragraph [ref=e8]:
+      - strong [ref=e9]: localhost
+      - text: is currently unable to handle this request.
+    - generic [ref=e10]: HTTP ERROR 502
+  - button "Reload" [ref=e13] [cursor=pointer]
 ```
 
 # Test source
 
 ```ts
+  27  |    * caught, without failing on the intentional tight outer-ring spacing.
+  28  |    */
+  29  |   minRingCenterGap: 0.4,
+  30  | };
+  31  | 
+  32  | /**
+  33  |  * Reads the geometry of every <circle> inside the first SVG that is a
+  34  |  * descendant of `containerSelector`.  Returns:
+  35  |  *   coreRadius – radius of the filled centre dot
+  36  |  *   rings      – the three stroke-only circles, sorted by radius ascending
   37  |  */
   38  | async function readIconGeometryInContainer(
   39  |   page: import("@playwright/test").Page,
@@ -231,7 +134,8 @@ Call log:
   124 |   test("Board 2 – favicon preview SVGs at 32 px have distinguishable rings", async ({
   125 |     page,
   126 |   }) => {
-  127 |     await page.goto("/__mockup/preview/ripple/Board2LogoConcepts");
+> 127 |     await page.goto("/__mockup/preview/ripple/Board2LogoConcepts");
+      |                ^ Error: page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at http://localhost/__mockup/preview/ripple/Board2LogoConcepts
   128 |     await page.waitForSelector("text=32px Favicon Preview", { timeout: 15_000 });
   129 | 
   130 |     // Scope the SVG lookup to the section that contains the
@@ -241,8 +145,7 @@ Call log:
   134 |       .locator(
   135 |         "xpath=//p[contains(text(),'32px Favicon Preview')]/ancestor::div[.//svg[@width='32']][1]",
   136 |       )
-> 137 |       .elementHandle({ timeout: 5_000 });
-      |        ^ TimeoutError: locator.elementHandle: Timeout 5000ms exceeded.
+  137 |       .elementHandle({ timeout: 5_000 });
   138 | 
   139 |     expect(
   140 |       sectionHandle,

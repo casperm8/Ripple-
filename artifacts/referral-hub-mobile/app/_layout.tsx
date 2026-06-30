@@ -11,10 +11,10 @@ import {
 } from "@expo-google-fonts/nunito";
 import { ClerkLoaded, ClerkProvider, useAuth } from "@clerk/expo";
 import { tokenCache } from "@clerk/expo/token-cache";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { Platform } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
@@ -39,9 +39,23 @@ const queryClient = new QueryClient({
 
 const proxyUrl = process.env.EXPO_PUBLIC_CLERK_PROXY_URL || undefined;
 
-// Sets up the auth token getter for API calls whenever auth state changes
+// Sets up the auth token getter for API calls whenever auth state changes,
+// and clears the React Query cache when the signed-in user changes so that
+// one user's private cached data is never visible to the next user.
 function AuthTokenSetter() {
-  const { getToken, isSignedIn } = useAuth();
+  const { getToken, isSignedIn, userId } = useAuth();
+  const queryClient = useQueryClient();
+  const prevUserIdRef = useRef<string | null | undefined>(undefined);
+
+  useEffect(() => {
+    // On first mount prevUserIdRef is undefined (sentinel). After that, any
+    // change in userId (including sign-out → null, or switch to a new account)
+    // means we must purge every cached response.
+    if (prevUserIdRef.current !== undefined && prevUserIdRef.current !== userId) {
+      queryClient.clear();
+    }
+    prevUserIdRef.current = userId ?? null;
+  }, [userId, queryClient]);
 
   useEffect(() => {
     setAuthTokenGetter(async () => {
