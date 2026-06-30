@@ -1,4 +1,5 @@
 import AnimatedRippleIcon from "./AnimatedRippleIcon";
+import { useBoardExportReady } from "../../../hooks/useBoardExportReady";
 
 const S: Record<string, React.CSSProperties> = {
   page: {
@@ -541,8 +542,9 @@ function AccessibilitySection() {
 }
 
 export default function Board4Guidelines() {
+  const exportRef = useBoardExportReady(200);
   return (
-    <div style={S.page}>
+    <div ref={exportRef} style={S.page}>
       <div style={S.header}>
         <div style={S.boardLabel}>Board 4 of 4 — Ripple Brand Kit</div>
         <h1 style={S.boardTitle}>Brand Guidelines</h1>

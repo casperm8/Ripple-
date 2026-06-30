@@ -1,3 +1,5 @@
+import { useBoardExportReady } from "../../../hooks/useBoardExportReady";
+
 const tokens = {
   primary: "#0EA5E9",
   accent: "#F97316",
@@ -339,8 +341,9 @@ function DarkModeSection() {
 }
 
 export default function Board1ColorTypography() {
+  const exportRef = useBoardExportReady(50);
   return (
-    <div style={S.page}>
+    <div ref={exportRef} style={S.page}>
       <div style={S.header}>
         <div style={S.boardLabel}>Board 1 of 4 — Ripple Brand Kit</div>
         <h1 style={S.boardTitle}>Color &amp; Typography</h1>

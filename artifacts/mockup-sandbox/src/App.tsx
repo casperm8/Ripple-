@@ -138,6 +138,16 @@ const RIPPLE_BOARDS = [
 const BOARD_RENDER_TIMEOUT_MS = 8000;
 /** Minimum settle time (ms) after images load, to let CSS animations paint. */
 const MIN_SETTLE_MS = 400;
+/**
+ * How long `waitForExportReadySignal` will wait for a board to set
+ * `data-export-ready="1"` before falling back to a silent capture.
+ * This is intentionally longer than MIN_SETTLE_MS so boards that are slow
+ * to signal (e.g. waiting for real animation completion) still get a chance,
+ * while boards that don't implement the contract at all are still captured
+ * within a bounded window. The outer BOARD_RENDER_TIMEOUT_MS remains the
+ * hard cap that aborts the entire render.
+ */
+const BOARD_READY_WAIT_MS = 3000;
 
 /**
  * Returns the effective board render timeout (ms).
@@ -269,8 +279,44 @@ function BoardDownloadButton({
 }
 
 /**
+ * Returns a promise that resolves once the board signals it is ready for
+ * capture via `data-export-ready="1"` on a descendant element, or after
+ * MIN_SETTLE_MS milliseconds if no signal arrives (fallback for boards that
+ * have not yet adopted the readiness contract).
+ */
+function waitForExportReadySignal(container: HTMLElement): Promise<void> {
+  const isReady = () =>
+    container.dataset.exportReady === "1" ||
+    container.querySelector('[data-export-ready="1"]') !== null;
+
+  if (isReady()) return Promise.resolve();
+
+  return new Promise<void>((resolve) => {
+    const observer = new MutationObserver(() => {
+      if (isReady()) {
+        observer.disconnect();
+        clearTimeout(fallbackTimer);
+        resolve();
+      }
+    });
+    observer.observe(container, {
+      attributes: true,
+      subtree: true,
+      attributeFilter: ["data-export-ready"],
+    });
+
+    const fallbackTimer = setTimeout(() => {
+      observer.disconnect();
+      resolve();
+    }, BOARD_READY_WAIT_MS);
+  });
+}
+
+/**
  * Waits until all `<img>` elements inside `container` have loaded (or errored),
- * then waits an additional MIN_SETTLE_MS for CSS animations to paint.
+ * then waits for the board to signal readiness via `data-export-ready="1"`.
+ * Falls back to MIN_SETTLE_MS if no signal arrives (e.g. older board components
+ * that have not yet adopted the readiness contract).
  */
 function waitForBoardReady(container: HTMLElement): Promise<void> {
   return new Promise<void>((resolve, reject) => {
@@ -290,7 +336,7 @@ function waitForBoardReady(container: HTMLElement): Promise<void> {
         );
       }
 
-      await new Promise<void>((res) => setTimeout(res, MIN_SETTLE_MS));
+      await waitForExportReadySignal(container);
       resolve();
     }
 

@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import AnimatedRippleIcon, { RIPPLE_RINGS, getRippleRingProps } from "./AnimatedRippleIcon";
+import { useBoardExportReady } from "../../../hooks/useBoardExportReady";
 
 const S: Record<string, React.CSSProperties> = {
   page: {
@@ -286,8 +287,9 @@ function LogoOnBg({
 }
 
 export default function Board2LogoConcepts() {
+  const exportRef = useBoardExportReady(500);
   return (
-    <div style={S.page}>
+    <div ref={exportRef} style={S.page}>
       <div style={S.header}>
         <div style={S.boardLabel}>Board 2 of 4 — Ripple Brand Kit</div>
         <h1 style={S.boardTitle}>Logo Concepts</h1>
