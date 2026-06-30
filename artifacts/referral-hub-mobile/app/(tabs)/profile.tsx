@@ -22,6 +22,7 @@ import {
   useGetMe,
   getGetMeQueryKey,
   useGetPlans,
+  getGetPlansQueryKey,
   useCreateCheckout,
   useCreateBillingPortal,
 } from "@workspace/api-client-react";
@@ -32,7 +33,7 @@ export default function ProfileScreen() {
   const { isSignedIn, signOut } = useAuth();
   const { user } = useUser();
   const meQ = useGetMe({ query: { queryKey: getGetMeQueryKey(), enabled: !!isSignedIn } });
-  const plansQ = useGetPlans({ query: { enabled: !!isSignedIn } });
+  const plansQ = useGetPlans({ query: { queryKey: getGetPlansQueryKey(), enabled: !!isSignedIn } });
 
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);

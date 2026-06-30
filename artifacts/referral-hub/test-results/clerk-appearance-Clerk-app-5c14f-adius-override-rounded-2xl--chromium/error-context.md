@@ -12,69 +12,41 @@
 # Error details
 
 ```
-Error: cardBox border-radius should be 1rem / 16px (Tailwind rounded-2xl). If empty, the "rounded-2xl" class was removed from clerkAppearance.elements.cardBox.
+Error: page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at http://localhost/sign-in
+Call log:
+  - navigating to "http://localhost/sign-in", waiting until "load"
 
-expect(received).toMatch(expected)
-
-Expected pattern: /^(1rem|16px)$/
-Received string:  ""
 ```
 
 # Page snapshot
 
 ```yaml
-- generic [ref=e2]:
-  - generic [ref=e7]:
-    - generic [ref=e8]:
-      - generic [ref=e9]:
-        - link "Ripple" [ref=e11] [cursor=pointer]:
-          - /url: http://localhost/
-          - img "Ripple" [ref=e12]
-        - generic [ref=e13]:
-          - heading "Sign in to Ripple" [level=1] [ref=e14]
-          - paragraph [ref=e15]: Welcome back! Please sign in to continue
-      - generic [ref=e16]:
-        - generic [ref=e18]:
-          - button "Sign in with Apple Apple" [ref=e19] [cursor=pointer]:
-            - generic [ref=e20]:
-              - generic "Sign in with Apple" [ref=e22]
-              - generic [ref=e23]: Apple
-          - button "Sign in with Google Google" [ref=e24] [cursor=pointer]:
-            - generic [ref=e25]:
-              - generic "Sign in with Google" [ref=e27]
-              - generic [ref=e28]: Google
-        - paragraph [ref=e31]: or
-        - generic [ref=e33]:
-          - generic [ref=e34]:
-            - generic [ref=e37]:
-              - generic [ref=e39]: Email address
-              - textbox "Email address" [ref=e40]:
-                - /placeholder: Enter your email address
-            - generic:
-              - generic:
-                - generic: Password
-              - generic:
-                - textbox:
-                  - /placeholder: Enter your password
-                - button:
-                  - img
-          - button "Continue" [ref=e43] [cursor=pointer]:
-            - generic [ref=e44]:
-              - text: Continue
-              - img [ref=e45]
-    - generic [ref=e47]:
-      - generic [ref=e48]:
-        - generic [ref=e49]: Don’t have an account?
-        - link "Sign up" [ref=e50] [cursor=pointer]:
-          - /url: http://localhost/sign-up
-      - paragraph [ref=e53]: Development mode
-  - region "Notifications (F8)":
-    - list
+- generic [ref=e3]:
+  - generic [ref=e6]:
+    - heading "This page isn’t working" [level=1] [ref=e7]
+    - paragraph [ref=e8]:
+      - strong [ref=e9]: localhost
+      - text: is currently unable to handle this request.
+    - generic [ref=e10]: HTTP ERROR 502
+  - button "Reload" [ref=e13] [cursor=pointer]
 ```
 
 # Test source
 
 ```ts
+  1   | /**
+  2   |  * Clerk appearance config regression tests
+  3   |  *
+  4   |  * These tests lock down the values in clerkAppearance (App.tsx) so that
+  5   |  * any future edit — to colorPrimary, gradients, cardBox styles, or border-radius
+  6   |  * — surfaces as a failing test before the change ships.
+  7   |  *
+  8   |  * Covered:
+  9   |  *  1. Sign-in page background matches the sky-blue gradient defined in AuthPageShell
+  10  |  *  2. Clerk card wrapper (cardBox) keeps its rounded-2xl border-radius override
+  11  |  *  3. Clerk card wrapper (cardBox) keeps its shadow-lg shadow override
+  12  |  *  4. Sign-up page background matches the same sky-blue gradient (AuthPageShell is shared)
+  13  |  *  5. Sign-up card wrapper (cardBox) keeps its rounded-2xl border-radius override
   14  |  *  6. Sign-up card wrapper (cardBox) keeps its shadow-lg shadow override
   15  |  *
   16  |  * Run: pnpm --filter @workspace/referral-hub test:e2e
@@ -107,7 +79,8 @@ Received string:  ""
   43  | 
   44  | test.describe("Clerk appearance config — sign-in page", () => {
   45  |   test.beforeEach(async ({ page }) => {
-  46  |     await page.goto("/sign-in");
+> 46  |     await page.goto("/sign-in");
+      |                ^ Error: page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at http://localhost/sign-in
   47  |     await page.waitForLoadState("networkidle");
   48  |   });
   49  | 
@@ -175,8 +148,7 @@ Received string:  ""
   111 |       radius,
   112 |       'cardBox border-radius should be 1rem / 16px (Tailwind rounded-2xl). ' +
   113 |         'If empty, the "rounded-2xl" class was removed from clerkAppearance.elements.cardBox.',
-> 114 |     ).toMatch(/^(1rem|16px)$/);
-      |       ^ Error: cardBox border-radius should be 1rem / 16px (Tailwind rounded-2xl). If empty, the "rounded-2xl" class was removed from clerkAppearance.elements.cardBox.
+  114 |     ).toMatch(/^(1rem|16px)$/);
   115 |   });
   116 | 
   117 |   test("Clerk cardBox has shadow-lg shadow override", async ({ page }) => {
@@ -209,72 +181,4 @@ Received string:  ""
   144 |     /**
   145 |      * clerkAppearance.variables.colorPrimary is set to "#0EA5E9" (sky-500).
   146 |      * Clerk uses this to tint the primary "Continue" button. Changing colorPrimary
-  147 |      * without updating this test will make the regression visible.
-  148 |      */
-  149 |     const btnBg = await page.evaluate(() => {
-  150 |       const btn = document.querySelector<HTMLElement>(
-  151 |         'button[data-localization-key="formButtonPrimary"]',
-  152 |       );
-  153 |       if (!btn) return "";
-  154 |       return window.getComputedStyle(btn).backgroundColor;
-  155 |     });
-  156 | 
-  157 |     // #0EA5E9 → rgb(14, 165, 233)
-  158 |     expect(
-  159 |       btnBg,
-  160 |       "Clerk primary button background should be sky-blue #0EA5E9 (rgb 14 165 233). " +
-  161 |         "If this fails, clerkAppearance.variables.colorPrimary was changed.",
-  162 |     ).toContain("14, 165, 233");
-  163 |   });
-  164 | });
-  165 | 
-  166 | /* ── Sign-up page appearance ─────────────────────────────────────────────── */
-  167 | 
-  168 | test.describe("Clerk appearance config — sign-up page", () => {
-  169 |   test.beforeEach(async ({ page }) => {
-  170 |     await page.goto("/sign-up");
-  171 |     await page.waitForLoadState("networkidle");
-  172 |   });
-  173 | 
-  174 |   test("background matches the expected sky-blue gradient", async ({ page }) => {
-  175 |     /**
-  176 |      * AuthPageShell is shared between <SignIn> and <SignUp>. It applies the same
-  177 |      * inline-style gradient: linear-gradient(135deg, #0369A1 0%, #0284C7 50%, #0EA5E9 100%).
-  178 |      * This test mirrors the sign-in assertion so that removing or modifying
-  179 |      * AuthPageShell on either route is caught immediately.
-  180 |      *
-  181 |      * Browsers normalize inline hex colours to rgb() when reading them back via
-  182 |      * element.style, so we locate the shell div by its distinctive Tailwind class
-  183 |      * (min-h-[100dvh]) and check getComputedStyle().backgroundImage for the 135deg
-  184 |      * direction and the three stop colours expressed as their RGB equivalents:
-  185 |      *   #0369A1 → rgb(3, 105, 161)
-  186 |      *   #0284C7 → rgb(2, 132, 199)
-  187 |      *   #0EA5E9 → rgb(14, 165, 233)
-  188 |      */
-  189 |     const bgImage = await page.evaluate(() => {
-  190 |       const shell = Array.from(document.querySelectorAll<HTMLElement>("div")).find((d) =>
-  191 |         d.classList.contains("min-h-\\[100dvh\\]") || d.className.includes("min-h-[100dvh]"),
-  192 |       );
-  193 |       if (!shell) return "";
-  194 |       return window.getComputedStyle(shell).backgroundImage;
-  195 |     });
-  196 | 
-  197 |     expect(
-  198 |       bgImage,
-  199 |       "Auth shell backgroundImage should be a 135deg linear-gradient. " +
-  200 |         "If empty, AuthPageShell was removed or the shell div class changed.",
-  201 |     ).toMatch(/linear-gradient/);
-  202 | 
-  203 |     expect(bgImage, "Gradient should be angled at 135deg").toMatch(/135deg/);
-  204 | 
-  205 |     // Colour stops as RGB — browser normalises hex to rgb() when reading computed styles
-  206 |     expect(bgImage, "Gradient should contain the first stop #0369A1 (rgb 3 105 161)").toMatch(
-  207 |       /3,\s*105,\s*161/,
-  208 |     );
-  209 |     expect(bgImage, "Gradient should contain the mid-stop #0284C7 (rgb 2 132 199)").toMatch(
-  210 |       /2,\s*132,\s*199/,
-  211 |     );
-  212 |     expect(bgImage, "Gradient should contain the end-stop #0EA5E9 (rgb 14 165 233)").toMatch(
-  213 |       /14,\s*165,\s*233/,
-  214 |     );
 ```

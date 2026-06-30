@@ -36,6 +36,10 @@ args = "ripple-pitch-deck-closing-slide"
 task = "workflow.run"
 args = "canvas-board-copy-link"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "mobile-typecheck"
+
 [[workflows.workflow]]
 name = "verify-rebrand"
 author = "agent"
@@ -87,6 +91,17 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "CHROMIUM_PATH=/nix/store/qa9cnw4v5xkxyip6mb9kxqfq1z4x2dx1-chromium-138.0.7204.100/bin/chromium pnpm --filter @workspace/mockup-sandbox test:e2e"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "mobile-typecheck"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd artifacts/referral-hub-mobile && npx tsc --noEmit"
 
 [workflows.workflow.metadata]
 isValidation = true
