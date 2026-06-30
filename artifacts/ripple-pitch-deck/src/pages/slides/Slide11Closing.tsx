@@ -1,3 +1,5 @@
+import deckConfig from "../../data/deck-config";
+
 export default function Slide11Closing() {
   return (
     <div
@@ -52,11 +54,11 @@ export default function Slide11Closing() {
             Live Demo
           </p>
           <a
-            href="https://referralhub.replit.app"
+            href={deckConfig.demoUrl}
             className="font-body font-semibold text-white hover:text-sky-200 transition-colors"
             style={{ fontSize: "2vw", textDecoration: "none" }}
           >
-            referralhub.replit.app
+            {deckConfig.demoLabel}
           </a>
         </div>
 
@@ -66,10 +68,10 @@ export default function Slide11Closing() {
             Get in touch
           </p>
           <p className="font-body text-white/90 leading-relaxed" style={{ fontSize: "1.7vw" }}>
-            hello@ripple.app
+            {deckConfig.contactEmail}
           </p>
           <p className="font-body text-white/70" style={{ fontSize: "1.4vw" }}>
-            @ripple on LinkedIn · X · Instagram
+            {deckConfig.socialHandles}
           </p>
         </div>
       </div>
