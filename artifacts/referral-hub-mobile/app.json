@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Referral Hub",
+    "name": "Ripple",
     "slug": "referral-hub-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -11,7 +11,7 @@
     "splash": {
       "image": "./assets/images/icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#4338CA"
+      "backgroundColor": "#0EA5E9"
     },
     "ios": {
       "supportsTablet": false

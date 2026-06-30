@@ -4,6 +4,17 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Tag, Shield, Zap, Lock, Check } from "lucide-react";
 import { getCategoryColor } from "@/lib/categories";
 
+function RippleMark({ size = 28, color = "#0EA5E9" }: { size?: number; color?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="14" cy="14" r="4" fill={color} />
+      <circle cx="14" cy="14" r="7.5" stroke={color} strokeWidth="1.8" opacity="0.7" />
+      <circle cx="14" cy="14" r="11.5" stroke={color} strokeWidth="1.4" opacity="0.4" />
+      <circle cx="14" cy="14" r="13.5" stroke={color} strokeWidth="1" opacity="0.2" />
+    </svg>
+  );
+}
+
 export function Home() {
   const { data: stats } = useGetStats();
 
@@ -12,11 +23,9 @@ export function Home() {
       {/* Nav */}
       <header className="border-b bg-white/90 backdrop-blur sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-2.5 font-bold text-lg text-primary">
-            <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center text-white">
-              <Tag className="w-3.5 h-3.5" />
-            </div>
-            Referral Hub
+          <div className="flex items-center gap-2.5 text-primary">
+            <RippleMark size={26} color="#0EA5E9" />
+            <span style={{ fontFamily: "'Nunito', sans-serif", fontWeight: 800, fontSize: "1.1rem" }}>Ripple</span>
           </div>
           <div className="flex items-center gap-2">
             <Link href="/sign-in">
@@ -32,7 +41,7 @@ export function Home() {
       {/* Hero — gradient */}
       <section
         className="relative overflow-hidden text-white"
-        style={{ background: "linear-gradient(135deg, #312E81 0%, #3730A3 50%, #5B21B6 100%)" }}
+        style={{ background: "linear-gradient(135deg, #0369A1 0%, #0284C7 50%, #0EA5E9 100%)" }}
       >
         {/* Subtle grid overlay */}
         <div
@@ -47,8 +56,8 @@ export function Home() {
             <Zap className="w-3.5 h-3.5 text-yellow-300" />
             The community referral marketplace
           </div>
-          <h1 className="text-5xl md:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
-            Share codes.<br />Save money.
+          <h1 className="text-5xl md:text-6xl font-extrabold tracking-tight mb-6 leading-tight" style={{ fontFamily: "'Nunito', sans-serif" }}>
+            Find codes.<br />Share codes.
           </h1>
           <p className="text-xl text-white/70 max-w-xl mx-auto mb-10">
             Post your referral codes, set claim limits, and let the community discover real deals — verified and fair.
@@ -168,7 +177,7 @@ export function Home() {
           {/* Pro */}
           <div
             className="rounded-2xl p-8 text-white relative overflow-hidden"
-            style={{ background: "linear-gradient(135deg, #3730A3, #5B21B6)" }}
+            style={{ background: "linear-gradient(135deg, #0284C7, #0EA5E9)" }}
           >
             <div className="absolute top-4 right-4 px-2.5 py-1 bg-yellow-400 text-yellow-900 text-xs font-bold rounded-full">
               Popular
@@ -196,11 +205,9 @@ export function Home() {
       {/* Footer */}
       <footer className="border-t">
         <div className="max-w-6xl mx-auto px-6 py-6 flex items-center justify-between text-sm text-muted-foreground">
-          <div className="flex items-center gap-2 font-semibold text-foreground">
-            <div className="w-5 h-5 rounded bg-primary flex items-center justify-center text-white">
-              <Tag className="w-2.5 h-2.5" />
-            </div>
-            Referral Hub
+          <div className="flex items-center gap-2 text-foreground">
+            <RippleMark size={18} color="#0EA5E9" />
+            <span style={{ fontFamily: "'Nunito', sans-serif", fontWeight: 700 }}>Ripple</span>
           </div>
           <div className="flex items-center gap-1.5">
             <Lock className="w-3 h-3" /> Strict 1 account per person

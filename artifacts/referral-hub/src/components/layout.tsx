@@ -4,6 +4,17 @@ import { Button } from "@/components/ui/button";
 import { LayoutDashboard, PlusCircle, Tag, List, Settings, Crown, LogOut, Zap } from "lucide-react";
 import { useGetMe } from "@workspace/api-client-react";
 
+function RippleLogo({ size = 28 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="14" cy="14" r="4" fill="white" />
+      <circle cx="14" cy="14" r="7.5" stroke="white" strokeWidth="1.8" opacity="0.75" />
+      <circle cx="14" cy="14" r="11.5" stroke="white" strokeWidth="1.4" opacity="0.4" />
+      <circle cx="14" cy="14" r="13.5" stroke="white" strokeWidth="1" opacity="0.2" />
+    </svg>
+  );
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const { user } = useUser();
@@ -26,15 +37,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
       {/* Sidebar */}
       <aside
         className="w-full md:w-60 flex flex-col md:min-h-screen flex-shrink-0"
-        style={{ background: "linear-gradient(180deg, #312E81 0%, #3730A3 40%, #4338CA 100%)" }}
+        style={{ background: "linear-gradient(180deg, #0369A1 0%, #0284C7 40%, #0EA5E9 100%)" }}
       >
         {/* Logo */}
         <div className="p-5 pb-4">
           <Link href="/browse" className="flex items-center gap-2.5 font-bold text-lg text-white tracking-tight">
             <div className="w-7 h-7 rounded-lg bg-white/20 flex items-center justify-center">
-              <Tag className="w-3.5 h-3.5 text-white" />
+              <RippleLogo size={22} />
             </div>
-            Referral Hub
+            <span style={{ fontFamily: "'Nunito', sans-serif", fontWeight: 800 }}>Ripple</span>
           </Link>
         </div>
 
@@ -47,7 +58,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <button
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-100 text-left ${
                     isActive
-                      ? "bg-white text-[#4338CA] shadow-sm"
+                      ? "bg-white text-[#0284C7] shadow-sm"
                       : "text-white/75 hover:text-white hover:bg-white/10"
                   }`}
                   data-testid={`nav-${item.label.toLowerCase().replace(/\s+/g, "-")}`}
@@ -69,7 +80,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </div>
             <p className="text-xs text-white/60 mb-2.5 leading-relaxed">Unlimited codes & claims. No ads.</p>
             <Link href="/upgrade">
-              <button className="w-full py-1.5 rounded-lg bg-white text-[#4338CA] text-xs font-semibold hover:bg-white/90 transition-colors">
+              <button className="w-full py-1.5 rounded-lg bg-white text-[#0284C7] text-xs font-semibold hover:bg-white/90 transition-colors">
                 Upgrade
               </button>
             </Link>

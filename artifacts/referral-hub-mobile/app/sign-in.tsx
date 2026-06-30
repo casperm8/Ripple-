@@ -20,10 +20,22 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColors } from "@/hooks/useColors";
+import Svg, { Circle } from "react-native-svg";
 
 WebBrowser.maybeCompleteAuthSession();
 
 type Mode = "signin" | "signup" | "verify";
+
+function RippleIconMark({ size = 36, color = "#FFFFFF" }: { size?: number; color?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <Circle cx="20" cy="20" r="5" fill={color} />
+      <Circle cx="20" cy="20" r="10" stroke={color} strokeWidth="2.5" opacity="0.7" />
+      <Circle cx="20" cy="20" r="16" stroke={color} strokeWidth="2" opacity="0.4" />
+      <Circle cx="20" cy="20" r="19" stroke={color} strokeWidth="1.2" opacity="0.2" />
+    </Svg>
+  );
+}
 
 function GoogleIcon() {
   return (
@@ -153,17 +165,17 @@ export default function SignInScreen() {
       >
         {/* Brand header */}
         <LinearGradient
-          colors={["#3730A3", "#4338CA", "#5B21B6"]}
+          colors={["#0369A1", "#0284C7", "#0EA5E9"]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[styles.brand, { paddingTop: topPad + 48 }]}
         >
           <View style={styles.brandIcon}>
-            <Feather name="tag" size={28} color="#FFFFFF" />
+            <RippleIconMark size={36} color="#FFFFFF" />
           </View>
-          <Text style={styles.brandName}>Referral Hub</Text>
+          <Text style={styles.brandName}>Ripple</Text>
           <Text style={styles.brandSub}>
-            {mode === "verify" ? "Check your email" : "Save money, share codes"}
+            {mode === "verify" ? "Check your email" : "Every referral creates a ripple"}
           </Text>
         </LinearGradient>
 

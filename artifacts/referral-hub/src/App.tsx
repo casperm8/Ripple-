@@ -42,15 +42,15 @@ const clerkAppearance = {
     logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
   },
   variables: {
-    colorPrimary: "hsl(245 80% 55%)",
-    colorForeground: "hsl(220 30% 10%)",
-    colorMutedForeground: "hsl(220 15% 40%)",
+    colorPrimary: "#0EA5E9",
+    colorForeground: "hsl(215 28% 9%)",
+    colorMutedForeground: "hsl(215 16% 40%)",
     colorDanger: "hsl(0 84% 60%)",
     colorBackground: "hsl(0 0% 100%)",
     colorInput: "hsl(0 0% 100%)",
-    colorInputForeground: "hsl(220 30% 10%)",
-    colorNeutral: "hsl(220 15% 90%)",
-    fontFamily: "'Geist', 'Inter', sans-serif",
+    colorInputForeground: "hsl(215 28% 9%)",
+    colorNeutral: "hsl(204 50% 88%)",
+    fontFamily: "'Inter', sans-serif",
     borderRadius: "0.75rem",
   },
   elements: {
@@ -65,7 +65,7 @@ function AuthPageShell({ children }: { children: React.ReactNode }) {
   return (
     <div
       className="flex min-h-[100dvh] items-center justify-center px-4"
-      style={{ background: "linear-gradient(135deg, #312E81 0%, #3730A3 50%, #5B21B6 100%)" }}
+      style={{ background: "linear-gradient(135deg, #0369A1 0%, #0284C7 50%, #0EA5E9 100%)" }}
     >
       <div
         className="absolute inset-0 opacity-[0.04]"

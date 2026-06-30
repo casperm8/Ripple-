@@ -1,25 +1,25 @@
 const colors = {
   light: {
-    text: "#0E1729",
-    tint: "#4338CA",
+    text: "#0F172A",
+    tint: "#0EA5E9",
 
-    background: "#F8F9FC",
-    foreground: "#0E1729",
+    background: "#F0FAFF",
+    foreground: "#0F172A",
 
     card: "#FFFFFF",
-    cardForeground: "#0E1729",
+    cardForeground: "#0F172A",
 
-    primary: "#4338CA",
+    primary: "#0EA5E9",
     primaryForeground: "#FFFFFF",
 
-    secondary: "#EEF2FF",
-    secondaryForeground: "#3730A3",
+    secondary: "#E0F4FE",
+    secondaryForeground: "#0369A1",
 
-    muted: "#F3F4F6",
-    mutedForeground: "#6B7280",
+    muted: "#E0F4FE",
+    mutedForeground: "#64748B",
 
-    accent: "#EEF2FF",
-    accentForeground: "#3730A3",
+    accent: "#F97316",
+    accentForeground: "#FFFFFF",
 
     destructive: "#EF4444",
     destructiveForeground: "#FFFFFF",
@@ -29,31 +29,32 @@ const colors = {
 
     pro: "#F59E0B",
 
-    border: "#E5E7EB",
-    input: "#E5E7EB",
+    border: "#BAE6FD",
+    input: "#BAE6FD",
   },
 
   dark: {
-    text: "#F1F3F9",
-    tint: "#818CF8",
+    text: "#F0FAFF",
+    tint: "#38BDF8",
 
-    background: "#0D0F1C",
-    foreground: "#F1F3F9",
+    /* oklch(15-20% 0.01 220) backgrounds as per Ripple brand kit */
+    background: "#0D1520",
+    foreground: "#F0FAFF",
 
-    card: "#161828",
-    cardForeground: "#F1F3F9",
+    card: "#111E2E",
+    cardForeground: "#F0FAFF",
 
-    primary: "#6366F1",
-    primaryForeground: "#FFFFFF",
+    primary: "#38BDF8",
+    primaryForeground: "#0F172A",
 
-    secondary: "#1E1B4B",
-    secondaryForeground: "#A5B4FC",
+    secondary: "#162035",
+    secondaryForeground: "#7DD3FC",
 
-    muted: "#1A1D2E",
-    mutedForeground: "#9CA3AF",
+    muted: "#142030",
+    mutedForeground: "#94A3B8",
 
-    accent: "#1E1B4B",
-    accentForeground: "#A5B4FC",
+    accent: "#FB923C",
+    accentForeground: "#0F172A",
 
     destructive: "#EF4444",
     destructiveForeground: "#FFFFFF",
@@ -63,8 +64,8 @@ const colors = {
 
     pro: "#FBBF24",
 
-    border: "#2A2D42",
-    input: "#2A2D42",
+    border: "#1E3048",
+    input: "#1E3048",
   },
 
   radius: 12,

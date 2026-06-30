@@ -1,4 +1,13 @@
 <svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="200" height="200" rx="40" fill="#0ea5e9"/>
-  <path d="M60 100L90 130L140 70" stroke="white" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect width="200" height="200" rx="45" fill="url(#rippleGrad)"/>
+  <defs>
+    <linearGradient id="rippleGrad" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+  <circle cx="100" cy="100" r="25" fill="white"/>
+  <circle cx="100" cy="100" r="47" stroke="white" stroke-width="7" opacity="0.75"/>
+  <circle cx="100" cy="100" r="74" stroke="white" stroke-width="6" opacity="0.4"/>
+  <circle cx="100" cy="100" r="94" stroke="white" stroke-width="5" opacity="0.18"/>
 </svg>
