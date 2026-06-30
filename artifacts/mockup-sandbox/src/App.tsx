@@ -370,6 +370,8 @@ async function renderBoardToElement(
   const Comp = comp;
   const root = createRoot(container);
 
+  let cancelled = false;
+
   const renderPromise = (async () => {
     await new Promise<void>((resolve) => {
       root.render(
@@ -380,27 +382,30 @@ async function renderBoardToElement(
       requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
     });
     await waitForBoardReady(container);
+    if (cancelled) throw new Error("Board render cancelled due to timeout");
     return container;
   })();
 
-  const timeoutPromise = new Promise<never>((_, reject) =>
-    setTimeout(
-      () =>
-        reject(
-          new Error(
-            `Board "${boardPath}" timed out after ${timeoutMs / 1000} s — ` +
-            `it may be loading remote fonts or running a long animation.`,
-          ),
+  let timeoutId: ReturnType<typeof setTimeout>;
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timeoutId = setTimeout(() => {
+      cancelled = true;
+      reject(
+        new Error(
+          `Board "${boardPath}" timed out after ${timeoutMs / 1000} s — ` +
+          `it may be loading remote fonts or running a long animation.`,
         ),
-      timeoutMs,
-    ),
-  );
+      );
+    }, timeoutMs);
+  });
 
   try {
     return await Promise.race([renderPromise, timeoutPromise]);
   } catch (err) {
     if (container.parentNode) container.parentNode.removeChild(container);
     throw err;
+  } finally {
+    clearTimeout(timeoutId!);
   }
 }
 
