@@ -20,6 +20,10 @@ author = "agent"
 task = "workflow.run"
 args = "verify-rebrand"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "referral-hub-clerk-appearance"
+
 [[workflows.workflow]]
 name = "verify-rebrand"
 author = "agent"
@@ -27,6 +31,17 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "node scripts/verify-rebrand.mjs"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "referral-hub-clerk-appearance"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "pnpm --filter @workspace/referral-hub test:e2e --grep 'Clerk appearance config'"
 
 [workflows.workflow.metadata]
 isValidation = true
