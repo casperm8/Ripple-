@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
+import AnimatedRippleIcon from "./AnimatedRippleIcon";
 
 const S: Record<string, React.CSSProperties> = {
   page: {
@@ -43,50 +44,6 @@ const S: Record<string, React.CSSProperties> = {
     textTransform: "uppercase" as const,
   },
 };
-
-const RING_VARIANTS = [
-  { rFraction: 0.57, baseOpacity: 0.7, delay: 0 },
-  { rFraction: 0.86, baseOpacity: 0.35, delay: 0.55 },
-  { rFraction: 0.96, baseOpacity: 0.15, delay: 1.1 },
-];
-
-function AnimatedRippleIconSmall({ color = "#0EA5E9", size = 28 }: { color?: string; size?: number }) {
-  const shouldReduce = useReducedMotion();
-  const cx = size / 2;
-  const cy = size / 2;
-  const coreR = size * 0.143;
-
-  return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} fill="none">
-      <circle cx={cx} cy={cy} r={coreR} fill={color} />
-      {RING_VARIANTS.map((ring, i) => (
-        <motion.circle
-          key={i}
-          cx={cx}
-          cy={cy}
-          r={(size / 2) * ring.rFraction}
-          stroke={color}
-          strokeWidth={i === 0 ? size * 0.071 : i === 1 ? size * 0.054 : size * 0.036}
-          style={{ transformBox: "fill-box", transformOrigin: "center" }}
-          animate={
-            shouldReduce
-              ? { opacity: ring.baseOpacity }
-              : {
-                  opacity: [ring.baseOpacity, ring.baseOpacity * 0.12, ring.baseOpacity],
-                  scale: [1, 1.07, 1],
-                }
-          }
-          transition={{
-            duration: 2.6,
-            delay: ring.delay,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        />
-      ))}
-    </svg>
-  );
-}
 
 const AppIconSmall = () => (
   <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
@@ -205,7 +162,7 @@ function PhoneMockup() {
       }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <AnimatedRippleIconSmall color="white" size={28} />
+            <AnimatedRippleIcon color="white" size={28} />
             <span style={{ fontFamily: "'Nunito', sans-serif", fontWeight: 800, fontSize: 18, color: "white" }}>Ripple</span>
           </div>
           <div style={{
@@ -339,7 +296,7 @@ function ShareCard() {
       boxShadow: "0 12px 40px rgba(14,165,233,0.3)",
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
-        <AnimatedRippleIconSmall color="white" size={32} />
+        <AnimatedRippleIcon color="white" size={32} />
         <div>
           <p style={{ fontFamily: "'Nunito', sans-serif", fontWeight: 800, fontSize: 16, margin: 0 }}>Ripple Referral</p>
           <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 12, color: "rgba(255,255,255,0.7)", margin: 0 }}>Shared by Taylor K.</p>
@@ -422,7 +379,7 @@ function AppStoreListing() {
           display: "flex", alignItems: "center", justifyContent: "center",
           boxShadow: "0 4px 16px rgba(0,0,0,0.2)",
         }}>
-          <AnimatedRippleIconSmall color="white" size={44} />
+          <AnimatedRippleIcon color="white" size={44} />
         </div>
         <div style={{ flex: 1 }}>
           <p style={{ fontFamily: "'Nunito', sans-serif", fontWeight: 800, fontSize: 22, color: "white", margin: "0 0 4px" }}>Ripple</p>

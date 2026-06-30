@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
+import AnimatedRippleIcon, { RIPPLE_RINGS, getRippleRingProps } from "./AnimatedRippleIcon";
 
 const S: Record<string, React.CSSProperties> = {
   page: {
@@ -48,22 +49,6 @@ const S: Record<string, React.CSSProperties> = {
   },
 };
 
-const RINGS = [
-  { delay: 0,    baseOpacity: 0.7  },
-  { delay: 0.55, baseOpacity: 0.4  },
-  { delay: 1.1,  baseOpacity: 0.2  },
-];
-
-function getRingProps(baseOpacity: number, delay: number, shouldReduce: boolean | null) {
-  return {
-    animate: shouldReduce
-      ? { opacity: baseOpacity }
-      : { opacity: [baseOpacity, baseOpacity * 0.12, baseOpacity], scale: [1, 1.07, 1] },
-    transition: { duration: 2.6, delay, repeat: Infinity, ease: "easeInOut" },
-    style: { transformBox: "fill-box" as const, transformOrigin: "center" as const },
-  };
-}
-
 function AnimatedWordmarkSVG({
   color = "#0EA5E9",
   textColor = "#0F172A",
@@ -75,9 +60,9 @@ function AnimatedWordmarkSVG({
 }) {
   const shouldReduce = useReducedMotion();
   const rings = [
-    { r: 12, sw: 2.5, ...RINGS[0] },
-    { r: 20, sw: 2,   ...RINGS[1] },
-    { r: 23, sw: 1.2, ...RINGS[2] },
+    { r: 12, sw: 2.5, ...RIPPLE_RINGS[0] },
+    { r: 20, sw: 2,   ...RIPPLE_RINGS[1] },
+    { r: 23, sw: 1.2, ...RIPPLE_RINGS[2] },
   ];
   return (
     <svg
@@ -89,7 +74,7 @@ function AnimatedWordmarkSVG({
     >
       <circle cx="24" cy="24" r="6" fill={color} />
       {rings.map((ring, i) => {
-        const { animate, transition, style } = getRingProps(ring.baseOpacity, ring.delay, shouldReduce);
+        const { animate, transition, style } = getRippleRingProps(ring.baseOpacity, ring.delay, shouldReduce);
         return (
           <motion.circle
             key={i}
@@ -154,8 +139,8 @@ function AnimatedIconTextSVG({
 }) {
   const shouldReduce = useReducedMotion();
   const rings = [
-    { r: 14, sw: 2.5, ...RINGS[0] },
-    { r: 23, sw: 2,   ...RINGS[1] },
+    { r: 14, sw: 2.5, ...RIPPLE_RINGS[0] },
+    { r: 23, sw: 2,   ...RIPPLE_RINGS[1] },
   ];
   return (
     <svg
@@ -167,7 +152,7 @@ function AnimatedIconTextSVG({
     >
       <circle cx="28" cy="28" r="7" fill={color} />
       {rings.map((ring, i) => {
-        const { animate, transition, style } = getRingProps(ring.baseOpacity, ring.delay, shouldReduce);
+        const { animate, transition, style } = getRippleRingProps(ring.baseOpacity, ring.delay, shouldReduce);
         return (
           <motion.circle
             key={i}
@@ -188,60 +173,15 @@ function AnimatedIconTextSVG({
   );
 }
 
-function AnimatedIconOnlySVG({
-  color = "#0EA5E9",
-  size = 56,
-}: {
-  color?: string;
-  size?: number;
-}) {
-  const shouldReduce = useReducedMotion();
-  const s = size / 56;
-  const cx = size / 2;
-  const cy = size / 2;
-  const rings = [
-    { r: 16 * s, sw: 3 * s,   ...RINGS[0] },
-    { r: 24 * s, sw: 2.5 * s, ...RINGS[1] },
-    { r: 27 * s, sw: 1.5 * s, ...RINGS[2] },
-  ];
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox={`0 0 ${size} ${size}`}
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <circle cx={cx} cy={cy} r={8 * s} fill={color} />
-      {rings.map((ring, i) => {
-        const { animate, transition, style } = getRingProps(ring.baseOpacity, ring.delay, shouldReduce);
-        return (
-          <motion.circle
-            key={i}
-            cx={cx}
-            cy={cy}
-            r={ring.r}
-            stroke={color}
-            strokeWidth={ring.sw}
-            style={style}
-            animate={animate}
-            transition={transition}
-          />
-        );
-      })}
-    </svg>
-  );
-}
-
 function AnimatedAppIconSVG({ size = 80 }: { size?: number }) {
   const shouldReduce = useReducedMotion();
   const s = size / 80;
   const cx = size / 2;
   const cy = size / 2;
   const rings = [
-    { r: 19 * s, sw: 3 * s,   ...RINGS[0] },
-    { r: 30 * s, sw: 2.5 * s, ...RINGS[1] },
-    { r: 38 * s, sw: 2 * s,   ...RINGS[2] },
+    { r: 19 * s, sw: 3 * s,   ...RIPPLE_RINGS[0] },
+    { r: 30 * s, sw: 2.5 * s, ...RIPPLE_RINGS[1] },
+    { r: 38 * s, sw: 2 * s,   ...RIPPLE_RINGS[2] },
   ];
   return (
     <svg
@@ -267,7 +207,7 @@ function AnimatedAppIconSVG({ size = 80 }: { size?: number }) {
       </defs>
       <circle cx={cx} cy={cy} r={10 * s} fill="white" />
       {rings.map((ring, i) => {
-        const { animate, transition, style } = getRingProps(ring.baseOpacity, ring.delay, shouldReduce);
+        const { animate, transition, style } = getRippleRingProps(ring.baseOpacity, ring.delay, shouldReduce);
         return (
           <motion.circle
             key={i}
@@ -444,13 +384,13 @@ export default function Board2LogoConcepts() {
             }}
           >
             <LogoOnBg bg="#FFFFFF" label="On white">
-              <AnimatedIconOnlySVG size={56} />
+              <AnimatedRippleIcon size={56} />
             </LogoOnBg>
             <LogoOnBg bg="#F0FAFF" label="On bg">
-              <AnimatedIconOnlySVG size={56} />
+              <AnimatedRippleIcon size={56} />
             </LogoOnBg>
             <LogoOnBg bg="#0F172A" label="On dark">
-              <AnimatedIconOnlySVG color="#38BDF8" size={56} />
+              <AnimatedRippleIcon color="#38BDF8" size={56} />
             </LogoOnBg>
           </div>
           <div style={{ borderTop: "1px solid #F1F5F9", paddingTop: 16 }}>
@@ -476,12 +416,12 @@ export default function Board2LogoConcepts() {
                   boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
                 }}
               >
-                <AnimatedIconOnlySVG size={32} />
+                <AnimatedRippleIcon size={32} />
               </div>
               <div
                 style={{ background: "#0F172A", padding: 4, borderRadius: 4 }}
               >
-                <AnimatedIconOnlySVG color="#38BDF8" size={32} />
+                <AnimatedRippleIcon color="#38BDF8" size={32} />
               </div>
               <div
                 style={{
@@ -491,7 +431,7 @@ export default function Board2LogoConcepts() {
                   boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.06)",
                 }}
               >
-                <AnimatedIconOnlySVG size={32} />
+                <AnimatedRippleIcon size={32} />
               </div>
               <span
                 style={{
