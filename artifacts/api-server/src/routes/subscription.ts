@@ -2,14 +2,16 @@ import { Router } from "express";
 import { requireUser } from "./users";
 import { storage } from "../storage";
 import { stripeService } from "../stripeService";
+import { getApprovedPriceIds, isApprovedPriceId } from "../lib/priceAllowlist";
 
 const router = Router();
 
 router.get("/plans", async (_req, res) => {
+  const approvedIds = getApprovedPriceIds();
   const rows = await storage.listProductsWithPrices();
   const plans: any[] = [];
   for (const row of rows as any[]) {
-    if (row.price_id) {
+    if (row.price_id && approvedIds.has(row.price_id as string)) {
       plans.push({
         id: row.product_id,
         name: row.product_name,
@@ -61,6 +63,10 @@ router.post("/checkout", async (req, res) => {
   };
   if (!priceId) {
     res.status(400).json({ error: "priceId is required" });
+    return;
+  }
+  if (!isApprovedPriceId(priceId)) {
+    res.status(400).json({ error: "Invalid priceId" });
     return;
   }
 

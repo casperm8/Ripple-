@@ -1,6 +1,7 @@
 import { getStripeSync } from "./stripeClient";
 import { storage } from "./storage";
 import { logger } from "./lib/logger";
+import { isApprovedPriceId } from "./lib/priceAllowlist";
 
 export class WebhookHandlers {
   static async processWebhook(payload: Buffer, signature: string): Promise<void> {
@@ -21,12 +22,19 @@ export class WebhookHandlers {
       case "customer.subscription.updated": {
         const sub = event.data.object;
         const isActive = sub.status === "active" || sub.status === "trialing";
+        const hasApprovedPrice =
+          isActive &&
+          Array.isArray(sub.items?.data) &&
+          sub.items.data.some((item: any) => isApprovedPriceId(item.price?.id));
         await storage.updateUserTierByCustomerId(
           sub.customer,
-          isActive ? "pro" : "free",
-          isActive ? sub.id : undefined
+          hasApprovedPrice ? "pro" : "free",
+          hasApprovedPrice ? sub.id : undefined
         );
-        logger.info({ customerId: sub.customer, status: sub.status }, "Subscription updated");
+        logger.info(
+          { customerId: sub.customer, status: sub.status, hasApprovedPrice },
+          "Subscription updated"
+        );
         break;
       }
       case "customer.subscription.deleted": {
