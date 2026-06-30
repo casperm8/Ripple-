@@ -139,6 +139,27 @@ const BOARD_RENDER_TIMEOUT_MS = 8000;
 /** Minimum settle time (ms) after images load, to let CSS animations paint. */
 const MIN_SETTLE_MS = 400;
 
+/**
+ * Returns the effective board render timeout (ms).
+ * E2E tests can call `window.__setBoardRenderTimeout(ms)` before clicking a
+ * download button to exercise the timeout/error path without modifying production
+ * code paths or relying on URL-parameter forwarding through the dev proxy.
+ */
+let _testBoardTimeoutOverride: number | null = null;
+if (typeof window !== "undefined") {
+  (window as unknown as Record<string, unknown>).__setBoardRenderTimeout = (ms: number) => {
+    _testBoardTimeoutOverride = typeof ms === "number" && ms > 0 ? ms : null;
+  };
+  (window as unknown as Record<string, unknown>).__clearBoardRenderTimeout = () => {
+    _testBoardTimeoutOverride = null;
+  };
+}
+
+function getBoardRenderTimeoutMs(): number {
+  if (_testBoardTimeoutOverride !== null) return _testBoardTimeoutOverride;
+  return BOARD_RENDER_TIMEOUT_MS;
+}
+
 type ExportState = "idle" | "loading" | "done" | "partial" | "error";
 
 function BoardDownloadButton({
@@ -158,7 +179,7 @@ function BoardDownloadButton({
     containerRef.current = null;
 
     try {
-      const el = await renderBoardToElement(modules, board.path);
+      const el = await renderBoardToElement(modules, board.path, getBoardRenderTimeoutMs());
       containerRef.current = el;
 
       const slug = board.title.replace(/[^a-zA-Z0-9]+/g, "-");
@@ -382,7 +403,7 @@ function ExportButton({ modules }: { modules: ModuleMap }) {
         setProgress(Math.round((i / RIPPLE_BOARDS.length) * 70));
 
         try {
-          const el = await renderBoardToElement(modules, board.path);
+          const el = await renderBoardToElement(modules, board.path, getBoardRenderTimeoutMs());
           containersRef.current.push(el);
           entries.push({ element: el, title: board.title });
         } catch (renderErr) {
