@@ -518,6 +518,7 @@ function BoardCopyLinkButton({
 }) {
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -534,10 +535,17 @@ function BoardCopyLinkButton({
       if (timerRef.current) clearTimeout(timerRef.current);
       if (success) {
         setCopied(true);
+        setCopyFailed(false);
+        setFailedUrl(null);
         timerRef.current = setTimeout(() => setCopied(false), 2000);
       } else {
         setCopyFailed(true);
-        timerRef.current = setTimeout(() => setCopyFailed(false), 2000);
+        setCopied(false);
+        setFailedUrl(url);
+        timerRef.current = setTimeout(() => {
+          setCopyFailed(false);
+          setFailedUrl(null);
+        }, 2000);
       }
     };
 
@@ -550,42 +558,49 @@ function BoardCopyLinkButton({
       ta.value = url;
       ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
       document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      const ok = document.execCommand("copy");
-      document.body.removeChild(ta);
-      showResult(ok);
+      try {
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand("copy");
+        showResult(ok);
+      } catch {
+        // execCommand unavailable (sandboxed iframe, strict Firefox, etc.)
+        showResult(false);
+      } finally {
+        document.body.removeChild(ta);
+      }
     }
   }, [board]);
 
   return (
-    <button
-      onClick={handleCopy}
-      aria-label={copied ? "Link copied!" : copyFailed ? "Copy failed" : `Copy link to ${board.title}`}
-      title={copied ? "Link copied!" : copyFailed ? "Copy failed" : `Copy link to ${board.title}`}
-      style={{
-        fontFamily: "'Nunito', sans-serif",
-        fontWeight: 700,
-        fontSize: 12,
-        color: copied ? "#16A34A" : copyFailed ? "#DC2626" : board.color,
-        background: copied ? "#16A34A18" : copyFailed ? "#DC262618" : board.color + "12",
-        border: "none",
-        borderRadius: 6,
-        padding: "4px 10px",
-        cursor: "pointer",
-        transition: "background 0.2s, color 0.2s",
-        whiteSpace: "nowrap",
-        display: "flex",
-        alignItems: "center",
-        gap: 4,
-        lineHeight: 1,
-      }}
-    >
-      {copied ? (
-        <>✓ Copied!</>
-      ) : copyFailed ? (
-        <>✗ Failed</>
-      ) : (
+    <div style={{ position: "relative", display: "inline-block" }}>
+      <button
+        onClick={handleCopy}
+        aria-label={copied ? "Link copied!" : copyFailed ? "Copy failed" : `Copy link to ${board.title}`}
+        title={copied ? "Link copied!" : copyFailed ? "Copy failed" : `Copy link to ${board.title}`}
+        style={{
+          fontFamily: "'Nunito', sans-serif",
+          fontWeight: 700,
+          fontSize: 12,
+          color: copied ? "#16A34A" : copyFailed ? "#DC2626" : board.color,
+          background: copied ? "#16A34A18" : copyFailed ? "#DC262618" : board.color + "12",
+          border: "none",
+          borderRadius: 6,
+          padding: "4px 10px",
+          cursor: "pointer",
+          transition: "background 0.2s, color 0.2s",
+          whiteSpace: "nowrap",
+          display: "flex",
+          alignItems: "center",
+          gap: 4,
+          lineHeight: 1,
+        }}
+      >
+        {copied ? (
+          <>✓ Copied!</>
+        ) : copyFailed ? (
+          <>✗ Error</>
+        ) : (
         <>
           <svg
             width="11"
@@ -617,7 +632,33 @@ function BoardCopyLinkButton({
           Link
         </>
       )}
-    </button>
+      </button>
+      {failedUrl && (
+        <div
+          style={{
+            position: "absolute",
+            top: "calc(100% + 6px)",
+            right: 0,
+            background: "#1E293B",
+            color: "#F1F5F9",
+            borderRadius: 6,
+            padding: "6px 8px",
+            fontSize: 11,
+            fontFamily: "'Nunito', sans-serif",
+            whiteSpace: "nowrap",
+            zIndex: 100,
+            boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
+            maxWidth: 320,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+          }}
+          title={failedUrl}
+        >
+          <span style={{ opacity: 0.7, marginRight: 4 }}>Copy manually:</span>
+          {failedUrl}
+        </div>
+      )}
+    </div>
   );
 }
 
