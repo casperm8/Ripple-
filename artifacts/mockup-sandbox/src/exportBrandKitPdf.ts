@@ -9,6 +9,7 @@ export interface BoardExportEntry {
 export async function exportBrandKitPdf(
   boards: BoardExportEntry[],
   onProgress?: (step: number, total: number) => void,
+  filename = "Ripple-Brand-Kit.pdf",
 ): Promise<void> {
   const A4_W = 297;
   const A4_H = 210;
@@ -43,5 +44,5 @@ export async function exportBrandKitPdf(
   }
 
   onProgress?.(boards.length, boards.length);
-  pdf.save("Ripple-Brand-Kit.pdf");
+  pdf.save(filename);
 }

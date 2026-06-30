@@ -135,6 +135,108 @@ const RIPPLE_BOARDS = [
 
 type ExportState = "idle" | "loading" | "done" | "error";
 
+function BoardDownloadButton({
+  board,
+  modules,
+}: {
+  board: (typeof RIPPLE_BOARDS)[number];
+  modules: ModuleMap;
+}) {
+  const [state, setState] = useState<ExportState>("idle");
+  const containerRef = useRef<HTMLElement | null>(null);
+
+  const handleDownload = useCallback(async () => {
+    setState("loading");
+    containerRef.current = null;
+
+    try {
+      const el = await renderBoardToElement(modules, board.path);
+      containerRef.current = el;
+
+      const slug = board.title.replace(/[^a-zA-Z0-9]+/g, "-");
+      await exportBrandKitPdf(
+        [{ element: el, title: board.title }],
+        undefined,
+        `Ripple-${slug}.pdf`,
+      );
+
+      setState("done");
+      setTimeout(() => setState("idle"), 3000);
+    } catch (err) {
+      console.error(`PDF export failed for ${board.title}:`, err);
+      setState("error");
+      setTimeout(() => setState("idle"), 4000);
+    } finally {
+      if (containerRef.current?.parentNode) {
+        containerRef.current.parentNode.removeChild(containerRef.current);
+      }
+      containerRef.current = null;
+    }
+  }, [board, modules]);
+
+  const isLoading = state === "loading";
+  const label =
+    state === "loading"
+      ? "…"
+      : state === "done"
+        ? "✓"
+        : state === "error"
+          ? "✗"
+          : "⬇";
+
+  const bg =
+    state === "done"
+      ? "#16A34A"
+      : state === "error"
+        ? "#DC2626"
+        : board.color;
+
+  return (
+    <button
+      onClick={handleDownload}
+      disabled={isLoading}
+      title={
+        state === "done"
+          ? "Downloaded!"
+          : state === "error"
+            ? "Export failed"
+            : `Download ${board.title} as PDF`
+      }
+      style={{
+        fontFamily: "'Nunito', sans-serif",
+        fontWeight: 700,
+        fontSize: 12,
+        color: "#FFFFFF",
+        background: bg,
+        border: "none",
+        borderRadius: 6,
+        padding: "4px 10px",
+        cursor: isLoading ? "not-allowed" : "pointer",
+        opacity: isLoading ? 0.7 : 1,
+        transition: "background 0.2s, opacity 0.2s",
+        whiteSpace: "nowrap",
+        display: "flex",
+        alignItems: "center",
+        gap: 4,
+        lineHeight: 1,
+      }}
+    >
+      {isLoading ? (
+        <span style={{
+          display: "inline-block",
+          width: 10,
+          height: 10,
+          border: "2px solid rgba(255,255,255,0.4)",
+          borderTopColor: "#fff",
+          borderRadius: "50%",
+          animation: "spin 0.7s linear infinite",
+        }} />
+      ) : label}
+      {!isLoading && state === "idle" && "PDF"}
+    </button>
+  );
+}
+
 async function renderBoardToElement(
   modules: ModuleMap,
   boardPath: string,
@@ -369,23 +471,26 @@ function RippleCanvasGallery({ modules }: { modules: ModuleMap }) {
                     }}>{board.title}</span>
                   </div>
                 </div>
-                <a
-                  href={iframeUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{
-                    fontFamily: "'Nunito', sans-serif",
-                    fontWeight: 700,
-                    fontSize: 12,
-                    color: board.color,
-                    textDecoration: "none",
-                    padding: "4px 10px",
-                    borderRadius: 6,
-                    background: board.color + "12",
-                  }}
-                >
-                  Open ↗
-                </a>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <BoardDownloadButton board={board} modules={modules} />
+                  <a
+                    href={iframeUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{
+                      fontFamily: "'Nunito', sans-serif",
+                      fontWeight: 700,
+                      fontSize: 12,
+                      color: board.color,
+                      textDecoration: "none",
+                      padding: "4px 10px",
+                      borderRadius: 6,
+                      background: board.color + "12",
+                    }}
+                  >
+                    Open ↗
+                  </a>
+                </div>
               </div>
 
               <div style={{ padding: "0 20px 12px", paddingTop: 10, borderBottom: "1px solid #F0FAFF" }}>
