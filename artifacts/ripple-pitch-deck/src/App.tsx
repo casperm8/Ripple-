@@ -16,6 +16,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 
 import { slides } from "@/slideLoader";
+import ConfigPanel from "@/pages/ConfigPanel";
 
 function getSlideIndex(pathname: string): number {
   const match = pathname.match(/^\/slide(\d+)$/);
@@ -214,11 +215,12 @@ export default function App() {
   const [location, navigate] = useLocation();
 
   // DO NOT edit this useEffect - redirects unknown routes to the first slide.
-  // The "/" and "/allslides" routes are handled separately below.
+  // The "/", "/allslides", and "/config" routes are handled separately below.
   useEffect(() => {
     if (
       location !== "/" &&
       location !== "/allslides" &&
+      location !== "/config" &&
       getSlideIndex(location) === -1
     ) {
       if (slides.length > 0) {
@@ -247,5 +249,6 @@ export default function App() {
 
   if (location === "/") return <SlideViewer />;
   if (location === "/allslides") return <AllSlides />;
+  if (location === "/config") return <ConfigPanel />;
   return <SlideEditor />;
 }

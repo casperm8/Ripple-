@@ -1,6 +1,8 @@
-import deckConfig from "../../data/deck-config";
+import { useDeckConfig } from "../../context/DeckConfigContext";
 
 export default function Slide11Closing() {
+  const { config } = useDeckConfig();
+
   return (
     <div
       className="relative w-screen h-screen overflow-hidden"
@@ -54,11 +56,11 @@ export default function Slide11Closing() {
             Live Demo
           </p>
           <a
-            href={deckConfig.demoUrl}
+            href={config.demoUrl}
             className="font-body font-semibold text-white hover:text-sky-200 transition-colors"
             style={{ fontSize: "2vw", textDecoration: "none" }}
           >
-            {deckConfig.demoLabel}
+            {config.demoLabel}
           </a>
         </div>
 
@@ -68,10 +70,10 @@ export default function Slide11Closing() {
             Get in touch
           </p>
           <p className="font-body text-white/90 leading-relaxed" style={{ fontSize: "1.7vw" }}>
-            {deckConfig.contactEmail}
+            {config.contactEmail}
           </p>
           <p className="font-body text-white/70" style={{ fontSize: "1.4vw" }}>
-            {deckConfig.socialHandles}
+            {config.socialHandles}
           </p>
         </div>
       </div>
