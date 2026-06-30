@@ -19,7 +19,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CodeCard, CATEGORY_COLORS, CodeItem } from "@/components/CodeCard";
 import { EmptyState } from "@/components/EmptyState";
 import { useColors } from "@/hooks/useColors";
-import { useDeleteCode, useGetMyClaims, useGetMyCodes } from "@workspace/api-client-react";
+import { useDeleteCode, useGetMyClaims, useGetMyCodes, getGetMyClaimsQueryKey, getGetMyCodesQueryKey } from "@workspace/api-client-react";
 
 type Tab = "codes" | "claims";
 
@@ -32,8 +32,8 @@ export default function ActivityScreen() {
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
 
-  const codesQ = useGetMyCodes({ limit: 50 }, { query: { enabled: !!isSignedIn } });
-  const claimsQ = useGetMyClaims({ limit: 50 }, { query: { enabled: !!isSignedIn } });
+  const codesQ = useGetMyCodes({ limit: 50 }, { query: { queryKey: getGetMyCodesQueryKey({ limit: 50 }), enabled: !!isSignedIn } });
+  const claimsQ = useGetMyClaims({ limit: 50 }, { query: { queryKey: getGetMyClaimsQueryKey({ limit: 50 }), enabled: !!isSignedIn } });
   const deleteMut = useDeleteCode();
 
   if (!isSignedIn) {

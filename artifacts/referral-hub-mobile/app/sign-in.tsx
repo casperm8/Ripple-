@@ -1,4 +1,5 @@
-import { useSSO, useSignIn, useSignUp } from "@clerk/expo";
+import { useSSO } from "@clerk/expo";
+import { useSignIn, useSignUp } from "@clerk/expo/legacy";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import * as AuthSession from "expo-auth-session";
