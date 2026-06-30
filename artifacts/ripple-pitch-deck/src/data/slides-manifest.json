@@ -5,7 +5,7 @@
     "filepath": "src/pages/slides/Slide01Title.tsx",
     "title": "Ripple — A New Name, A Shared Identity",
     "description": "Title slide: hero brand statement with ripple wave motif on deep blue gradient.",
-    "speakerNotes": ""
+    "speakerNotes": "• Welcome the audience and set the tone — this isn't just a name change, it's a deliberate identity that reflects how referrals actually work: one action spreads outward.\n• The ripple wave motif on screen is the core visual metaphor we'll come back to throughout the deck.\n• Keep energy high here — partners and stakeholders need to feel the intentionality behind the brand before you walk them through the details.\n• Transition: \"Let's start with where we were before this rebrand, so you understand why this change matters.\""
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567802",
@@ -13,7 +13,7 @@
     "filepath": "src/pages/slides/Slide02Before.tsx",
     "title": "Before the Rebrand",
     "description": "What wasn't working: forgettable name, no visual identity, tone mismatch.",
-    "speakerNotes": ""
+    "speakerNotes": "• The old name didn't communicate what the product does or why it matters — users and partners had to work too hard to remember it.\n• We had no consistent visual identity: colors, fonts, and logos varied across the app, partner materials, and marketing.\n• The brand tone felt corporate and transactional, which clashed with the community-first product experience we were building.\n• This slide is about honesty — acknowledge the gap without dwelling on it. We fixed it.\n• Transition: \"So what drove the thinking behind the new name? Here's the rationale.\""
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567803",
@@ -21,7 +21,7 @@
     "filepath": "src/pages/slides/Slide03WhyRipple.tsx",
     "title": "Why Ripple",
     "description": "Naming rationale: one share spreads, community at the core, short and ownable.",
-    "speakerNotes": ""
+    "speakerNotes": "• \"Ripple\" captures the core mechanic of referral: one person shares, and the effect spreads outward in concentric rings — exactly like a ripple in water.\n• It's short, single-syllable, and globally pronounceable — critical for a product with international partners.\n• The name is ownable: it's distinct in our category, and the wave motif gives us a visual language no competitor is using.\n• Community is baked into the metaphor — Ripple is inherently about people connected to people, not just transactions.\n• Transition: \"With the name locked, we built a visual system around it — starting with color.\""
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567804",
@@ -29,7 +29,7 @@
     "filepath": "src/pages/slides/Slide04ColorSystem.tsx",
     "title": "Color System",
     "description": "Full palette: sky blue primary, orange accent, light tinted background, dark navy text.",
-    "speakerNotes": ""
+    "speakerNotes": "• Sky blue is our primary — it communicates trust, openness, and clarity, all qualities that matter in a referral relationship.\n• The orange accent is used sparingly for calls-to-action and highlights; it creates energy without overwhelming the primary palette.\n• The light tinted background keeps interfaces feeling airy and readable at all screen sizes.\n• Dark navy text replaces pure black — it's softer on screen but still hits WCAG AA contrast requirements (we'll cover accessibility in detail later).\n• Transition: \"Color sets the mood; typography sets the character. Here's how we think about type.\""
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567805",
@@ -37,7 +37,7 @@
     "filepath": "src/pages/slides/Slide05TypeSystem.tsx",
     "title": "Type System",
     "description": "Nunito 800 display + Inter body with full type specimen hierarchy.",
-    "speakerNotes": ""
+    "speakerNotes": "• Nunito at weight 800 is our display face — its rounded terminals feel approachable and modern without being playful to the point of feeling unserious.\n• Inter handles all body and UI text — it's the most legible screen typeface at small sizes and renders cleanly on every platform we support.\n• The hierarchy shown here (H1 → H2 → body → caption) is the system the entire product and all partner materials must follow — no exceptions.\n• Both fonts are free and available on Google Fonts, so partners can use them immediately without licensing friction.\n• Transition: \"Type and color are the foundation. Now let's look at the logo system built on top of them.\""
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567806",
@@ -45,7 +45,7 @@
     "filepath": "src/pages/slides/Slide06LogoConcepts.tsx",
     "title": "Logo Concepts",
     "description": "Four logo variants: wordmark, icon mark, app icon, dark/reversed.",
-    "speakerNotes": ""
+    "speakerNotes": "• We have four variants so the logo works in every context — horizontal wordmark for documents and headers, icon mark for small placements and favicons, app icon for store listings, and the reversed version for dark backgrounds.\n• The icon mark is the ripple-wave: three concentric arcs that echo the water metaphor and scale down to 16px without losing legibility.\n• Instruct partners to always use the provided asset files — never recreate the logo from scratch or alter proportions.\n• Clear space rules are in the brand board: minimum clear space equals the height of the lowercase \"r\" in the wordmark.\n• Transition: \"Logos look great in isolation — here's how the brand performs in real product contexts.\""
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567807",
@@ -53,7 +53,7 @@
     "filepath": "src/pages/slides/Slide07BrandInAction.tsx",
     "title": "Brand in Action",
     "description": "Ripple across three surfaces: mobile feed, share card, and app store listing.",
-    "speakerNotes": ""
+    "speakerNotes": "• This slide shows the brand doing real work — not mood board abstractions but actual product surfaces your users and partners will see.\n• The mobile feed demonstrates how color, type, and the icon mark coexist at high density without visual noise.\n• The share card is the single highest-reach touchpoint: it's what gets shared to social, so it must carry the brand unmistakably even when cropped or resized.\n• The app store listing shows how the brand extends beyond the product into acquisition — first impressions at the category level.\n• Transition: \"Visual consistency is one half of a brand. The other half is how we sound — let's talk voice and tone.\""
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567808",
@@ -61,7 +61,7 @@
     "filepath": "src/pages/slides/Slide08VoiceTone.tsx",
     "title": "Voice & Tone",
     "description": "Brand personality and do/don't copy examples — friend-like, community-first, direct.",
-    "speakerNotes": ""
+    "speakerNotes": "• Ripple's voice is a trusted friend who happens to know about great deals — warm, direct, and never pushy.\n• Community-first means we celebrate the sharer as much as the referee: the copy always acknowledges both people in the referral loop.\n• The do/don't examples on screen are the fastest training tool for anyone writing Ripple copy — bookmark these for your content team.\n• Avoid jargon, passive voice, and anything that sounds like a terms-and-conditions document; if it wouldn't feel natural in a text message to a friend, revise it.\n• Transition: \"We've designed the brand to be inclusive from the start — here's how accessibility is baked in, not bolted on.\""
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567809",
@@ -69,7 +69,7 @@
     "filepath": "src/pages/slides/Slide09Accessibility.tsx",
     "title": "Accessibility Commitments",
     "description": "WCAG AA standards: 4.5:1 contrast, 48px touch targets, accessible primary color.",
-    "speakerNotes": ""
+    "speakerNotes": "• Every color combination in the palette meets WCAG AA — minimum 4.5:1 contrast ratio for body text, 3:1 for large text and UI components.\n• The sky blue primary was specifically tuned so it passes contrast on both white and our tinted background — you won't find yourself reaching for a workaround.\n• All interactive elements in the app meet the 48px minimum touch target, which also improves usability for all users, not just those with motor impairments.\n• This isn't just the right thing to do — accessible products reach a broader audience and perform better in app store reviews.\n• Transition: \"We've built a strong foundation. Here's the plan for rolling it all out.\""
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567810",
@@ -77,6 +77,6 @@
     "filepath": "src/pages/slides/Slide10Roadmap.tsx",
     "title": "What's Ahead",
     "description": "Three-phase roadmap: brand rollout, partner co-branding kit, creator program.",
-    "speakerNotes": ""
+    "speakerNotes": "• Phase 1 — Brand Rollout: update all in-app surfaces, app store listings, and owned marketing channels. Target completion: 4 weeks.\n• Phase 2 — Partner Co-Branding Kit: deliver a self-serve kit so partners can apply Ripple's visual language to their own channels without needing our design team for every asset.\n• Phase 3 — Creator Program: equip top referrers with co-branded creator tools, leaning into the community-as-brand-ambassador opportunity the Ripple name sets up perfectly.\n• Each phase has clear owners and success metrics — ask us after the presentation for the full project timeline.\n• Close strong: \"Ripple is built to spread. We can't wait to build this with you.\""
   }
 ]
