@@ -82,7 +82,17 @@ router.post("/", async (req, res) => {
 
   const parsed = CreateCodeBody.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: "Validation failed", details: parsed.error.errors });
+    const fieldMessages: Record<string, string> = {
+      title: "Title is required.",
+      description: "Description is required.",
+      code: "Code must be 50 characters or fewer.",
+      category: "Please select a category.",
+      maxClaims: "Max claims must be between 1 and 100.",
+    };
+    const firstError = parsed.error.errors[0];
+    const field = firstError?.path[0] as string | undefined;
+    const error = (field && fieldMessages[field]) ?? "Validation failed.";
+    res.status(400).json({ error, field });
     return;
   }
 

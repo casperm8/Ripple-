@@ -135,9 +135,9 @@ export const createCodeBodyTitleMax = 100;
 
 export const createCodeBodyDescriptionMax = 500;
 
-export const createCodeBodyCodeMax = 100;
+export const createCodeBodyCodeMax = 50;
 
-export const createCodeBodyMaxClaimsMax = 1000;
+export const createCodeBodyMaxClaimsMax = 100;
 
 
 

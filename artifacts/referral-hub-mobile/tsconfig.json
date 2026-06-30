@@ -17,6 +17,11 @@
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
   ],
+  "exclude": [
+    "e2e",
+    "playwright.config.ts",
+    "node_modules"
+  ],
   "references": [
     {
       "path": "../../lib/api-client-react"

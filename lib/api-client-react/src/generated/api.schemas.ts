@@ -62,13 +62,13 @@ export interface CodeInput {
   description: string;
   /**
      * @minLength 1
-     * @maxLength 100
+     * @maxLength 50
      */
   code: string;
   category: string;
   /**
      * @minimum 1
-     * @maximum 1000
+     * @maximum 100
      */
   maxClaims: number;
   /** @nullable */
