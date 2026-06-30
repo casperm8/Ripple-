@@ -125,3 +125,8 @@ externalPort = 8080
 [[ports]]
 localPort = 8081
 externalPort = 8081
+
+[userenv]
+
+[userenv.development]
+EXPO_PUBLIC_E2E_TEST = "1"
