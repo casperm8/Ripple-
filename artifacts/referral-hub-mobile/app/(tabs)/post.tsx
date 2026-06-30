@@ -51,7 +51,7 @@ export default function PostScreen() {
   if (!isSignedIn) {
     return (
       <View style={[styles.gate, { backgroundColor: colors.background }]}>
-        <LinearGradient colors={["#3730A3", "#4338CA"]} style={[styles.gateGrad, { paddingTop: topPad + 20 }]}>
+        <LinearGradient colors={["#0369A1", "#0284C7"]} style={[styles.gateGrad, { paddingTop: topPad + 20 }]}>
           <View style={styles.gateIcon}>
             <Feather name="lock" size={28} color="#FFFFFF" />
           </View>
@@ -90,7 +90,9 @@ export default function PostScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <LinearGradient
-        colors={["#3730A3", "#4338CA"]}
+        colors={["#0369A1", "#0284C7", "#0EA5E9"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
         style={[styles.header, { paddingTop: topPad + 12 }]}
       >
         <Text style={styles.headerTitle}>Share a Code</Text>

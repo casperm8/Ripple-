@@ -39,7 +39,7 @@ export default function ActivityScreen() {
   if (!isSignedIn) {
     return (
       <View style={[styles.gate, { backgroundColor: colors.background }]}>
-        <LinearGradient colors={["#3730A3", "#4338CA"]} style={[styles.gateGrad, { paddingTop: topPad + 20 }]}>
+        <LinearGradient colors={["#0369A1", "#0284C7"]} style={[styles.gateGrad, { paddingTop: topPad + 20 }]}>
           <View style={styles.gateIcon}>
             <Feather name="list" size={28} color="#FFFFFF" />
           </View>
@@ -80,7 +80,9 @@ export default function ActivityScreen() {
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Gradient header */}
       <LinearGradient
-        colors={["#3730A3", "#4338CA"]}
+        colors={["#0369A1", "#0284C7", "#0EA5E9"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
         style={[styles.header, { paddingTop: topPad + 12 }]}
       >
         <Text style={styles.headerTitle}>Activity</Text>
@@ -91,8 +93,8 @@ export default function ActivityScreen() {
             onPress={() => setTab("codes")}
             style={[styles.segBtn, tab === "codes" && styles.segActive]}
           >
-            <Feather name="tag" size={14} color={tab === "codes" ? "#4338CA" : "rgba(255,255,255,0.65)"} />
-            <Text style={[styles.segText, { color: tab === "codes" ? "#4338CA" : "rgba(255,255,255,0.75)", fontFamily: tab === "codes" ? "Inter_600SemiBold" : "Inter_400Regular" }]}>
+            <Feather name="tag" size={14} color={tab === "codes" ? "#0284C7" : "rgba(255,255,255,0.65)"} />
+            <Text style={[styles.segText, { color: tab === "codes" ? "#0284C7" : "rgba(255,255,255,0.75)", fontFamily: tab === "codes" ? "Inter_600SemiBold" : "Inter_400Regular" }]}>
               My Codes
               {myCodes.length > 0 && <Text style={{ fontSize: 11 }}> {myCodes.length}</Text>}
             </Text>
@@ -101,8 +103,8 @@ export default function ActivityScreen() {
             onPress={() => setTab("claims")}
             style={[styles.segBtn, tab === "claims" && styles.segActive]}
           >
-            <Feather name="download" size={14} color={tab === "claims" ? "#4338CA" : "rgba(255,255,255,0.65)"} />
-            <Text style={[styles.segText, { color: tab === "claims" ? "#4338CA" : "rgba(255,255,255,0.75)", fontFamily: tab === "claims" ? "Inter_600SemiBold" : "Inter_400Regular" }]}>
+            <Feather name="download" size={14} color={tab === "claims" ? "#0284C7" : "rgba(255,255,255,0.65)"} />
+            <Text style={[styles.segText, { color: tab === "claims" ? "#0284C7" : "rgba(255,255,255,0.75)", fontFamily: tab === "claims" ? "Inter_600SemiBold" : "Inter_400Regular" }]}>
               My Claims
               {myClaims.length > 0 && <Text style={{ fontSize: 11 }}> {myClaims.length}</Text>}
             </Text>

@@ -17,11 +17,23 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Svg, { Circle } from "react-native-svg";
 
 import { CodeCard, CATEGORY_COLORS, CodeItem } from "@/components/CodeCard";
 import { EmptyState } from "@/components/EmptyState";
 import { useColors } from "@/hooks/useColors";
 import { useClaimCode, useListCodes } from "@workspace/api-client-react";
+
+function RippleIconMark({ size = 20, color = "#FFFFFF" }: { size?: number; color?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <Circle cx="20" cy="20" r="5" fill={color} />
+      <Circle cx="20" cy="20" r="10" stroke={color} strokeWidth="2.5" opacity="0.7" />
+      <Circle cx="20" cy="20" r="16" stroke={color} strokeWidth="2" opacity="0.4" />
+      <Circle cx="20" cy="20" r="19" stroke={color} strokeWidth="1.2" opacity="0.2" />
+    </Svg>
+  );
+}
 
 const CATS = ["All", "Shopping", "Travel", "Tech", "Food", "Entertainment", "Finance", "Beauty", "Health", "Other"];
 
@@ -64,7 +76,7 @@ export default function BrowseScreen() {
   const Header = (
     <View>
       <LinearGradient
-        colors={["#3730A3", "#4338CA", "#5B21B6"]}
+        colors={["#0369A1", "#0284C7", "#0EA5E9"]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={[styles.hero, { paddingTop: topPad + 12 }]}
@@ -72,9 +84,9 @@ export default function BrowseScreen() {
         <View style={styles.heroTop}>
           <View style={styles.logoRow}>
             <View style={styles.logoIcon}>
-              <Feather name="tag" size={14} color="#FFFFFF" />
+              <RippleIconMark size={18} color="#FFFFFF" />
             </View>
-            <Text style={styles.logoText}>Referral Hub</Text>
+            <Text style={styles.logoText}>Ripple</Text>
           </View>
           <Text style={styles.heroTitle}>Browse Codes</Text>
           <Text style={styles.heroSub}>
