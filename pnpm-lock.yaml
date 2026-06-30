@@ -705,6 +705,9 @@ importers:
 
   artifacts/ripple-pitch-deck:
     devDependencies:
+      '@playwright/test':
+        specifier: ^1.61.1
+        version: 1.61.1
       '@replit/vite-plugin-cartographer':
         specifier: 'catalog:'
         version: 0.5.21

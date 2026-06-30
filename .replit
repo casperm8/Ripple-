@@ -28,6 +28,10 @@ args = "referral-hub-clerk-appearance"
 task = "workflow.run"
 args = "canvas-typecheck"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "ripple-pitch-deck-closing-slide"
+
 [[workflows.workflow]]
 name = "verify-rebrand"
 author = "agent"
@@ -43,12 +47,12 @@ isValidation = true
 name = "referral-hub-clerk-appearance"
 author = "agent"
 
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "pnpm --filter @workspace/referral-hub test:e2e --grep 'Clerk appearance config'"
-
 [workflows.workflow.metadata]
 isValidation = true
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "CHROMIUM_PATH=/nix/store/qa9cnw4v5xkxyip6mb9kxqfq1z4x2dx1-chromium-138.0.7204.100/bin/chromium pnpm --filter @workspace/referral-hub test:e2e --grep 'Clerk appearance config'"
 
 [[workflows.workflow]]
 name = "canvas-typecheck"
@@ -60,6 +64,17 @@ isValidation = true
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "pnpm --filter @workspace/mockup-sandbox run typecheck"
+
+[[workflows.workflow]]
+name = "ripple-pitch-deck-closing-slide"
+author = "agent"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "CHROMIUM_PATH=/nix/store/qa9cnw4v5xkxyip6mb9kxqfq1z4x2dx1-chromium-138.0.7204.100/bin/chromium pnpm --filter @workspace/ripple-pitch-deck test:e2e"
 
 [agent]
 stack = "PNPM_WORKSPACE"
