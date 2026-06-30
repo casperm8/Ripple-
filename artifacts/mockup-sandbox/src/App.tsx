@@ -1,6 +1,8 @@
-import { useEffect, useState, type ComponentType } from "react";
+import { useEffect, useState, useRef, useCallback, type ComponentType } from "react";
+import { createRoot } from "react-dom/client";
 
 import { modules as discoveredModules } from "./.generated/mockup-components";
+import { exportBrandKitPdf, type BoardExportEntry } from "./exportBrandKitPdf";
 
 type ModuleMap = Record<string, () => Promise<Record<string, unknown>>>;
 
@@ -131,7 +133,142 @@ const RIPPLE_BOARDS = [
   },
 ];
 
-function RippleCanvasGallery() {
+type ExportState = "idle" | "loading" | "done" | "error";
+
+async function renderBoardToElement(
+  modules: ModuleMap,
+  boardPath: string,
+): Promise<HTMLElement> {
+  const key = `./components/mockups/${boardPath}.tsx`;
+  const loader = modules[key];
+  if (!loader) throw new Error(`No module for ${boardPath}`);
+
+  const mod = await loader();
+  const name = boardPath.split("/").pop()!;
+  const comp = _resolveComponent(mod, name);
+  if (!comp) throw new Error(`No component in ${boardPath}`);
+
+  const container = document.createElement("div");
+  container.style.position = "fixed";
+  container.style.left = "-9999px";
+  container.style.top = "0";
+  container.style.width = "1440px";
+  container.style.background = "#F0FAFF";
+  container.style.zIndex = "-1";
+  document.body.appendChild(container);
+
+  const Comp = comp;
+  const root = createRoot(container);
+
+  await new Promise<void>((resolve) => {
+    root.render(<Comp />);
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  });
+
+  await new Promise((r) => setTimeout(r, 600));
+
+  return container;
+}
+
+function ExportButton({ modules }: { modules: ModuleMap }) {
+  const [exportState, setExportState] = useState<ExportState>("idle");
+  const [progress, setProgress] = useState(0);
+  const containersRef = useRef<HTMLElement[]>([]);
+
+  const handleExport = useCallback(async () => {
+    setExportState("loading");
+    setProgress(0);
+    containersRef.current = [];
+
+    try {
+      const entries: BoardExportEntry[] = [];
+
+      for (let i = 0; i < RIPPLE_BOARDS.length; i++) {
+        const board = RIPPLE_BOARDS[i];
+        setProgress(Math.round((i / RIPPLE_BOARDS.length) * 70));
+        const el = await renderBoardToElement(modules, board.path);
+        containersRef.current.push(el);
+        entries.push({ element: el, title: board.title });
+      }
+
+      await exportBrandKitPdf(entries, (step, total) => {
+        setProgress(70 + Math.round((step / total) * 30));
+      });
+
+      setExportState("done");
+      setTimeout(() => setExportState("idle"), 3000);
+    } catch (err) {
+      console.error("PDF export failed:", err);
+      setExportState("error");
+      setTimeout(() => setExportState("idle"), 4000);
+    } finally {
+      for (const el of containersRef.current) {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }
+      containersRef.current = [];
+    }
+  }, [modules]);
+
+  const isLoading = exportState === "loading";
+
+  const label =
+    exportState === "loading"
+      ? `Exporting… ${progress}%`
+      : exportState === "done"
+        ? "✓ Downloaded!"
+        : exportState === "error"
+          ? "Export failed"
+          : "⬇ Download PDF";
+
+  const bg =
+    exportState === "done"
+      ? "#16A34A"
+      : exportState === "error"
+        ? "#DC2626"
+        : "#0EA5E9";
+
+  return (
+    <button
+      onClick={handleExport}
+      disabled={isLoading}
+      style={{
+        fontFamily: "'Nunito', sans-serif",
+        fontWeight: 700,
+        fontSize: 13,
+        color: "#FFFFFF",
+        background: bg,
+        border: "none",
+        borderRadius: 10,
+        padding: "9px 18px",
+        cursor: isLoading ? "not-allowed" : "pointer",
+        opacity: isLoading ? 0.8 : 1,
+        transition: "background 0.2s, opacity 0.2s",
+        whiteSpace: "nowrap",
+        display: "flex",
+        alignItems: "center",
+        gap: 6,
+        minWidth: 148,
+        justifyContent: "center",
+      }}
+    >
+      {isLoading && (
+        <span style={{
+          display: "inline-block",
+          width: 13,
+          height: 13,
+          border: "2px solid rgba(255,255,255,0.4)",
+          borderTopColor: "#fff",
+          borderRadius: "50%",
+          animation: "spin 0.7s linear infinite",
+        }} />
+      )}
+      {label}
+      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+    </button>
+  );
+}
+
+function RippleCanvasGallery({ modules }: { modules: ModuleMap }) {
   const basePath = getBasePath();
 
   return (
@@ -175,9 +312,12 @@ function RippleCanvasGallery() {
             lineHeight: 1.2,
           }}>Visual Design System Canvas</h1>
         </div>
-        <div style={{ marginLeft: "auto", textAlign: "right" }}>
-          <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 12, color: "#94A3B8", margin: 0 }}>4 boards · June 2026</p>
-          <p style={{ fontFamily: "'Nunito', sans-serif", fontSize: 13, fontWeight: 600, color: "#64748B", margin: "2px 0 0" }}>"Every referral creates a ripple."</p>
+        <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 20 }}>
+          <div style={{ textAlign: "right" }}>
+            <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 12, color: "#94A3B8", margin: 0 }}>4 boards · June 2026</p>
+            <p style={{ fontFamily: "'Nunito', sans-serif", fontSize: 13, fontWeight: 600, color: "#64748B", margin: "2px 0 0" }}>"Every referral creates a ripple."</p>
+          </div>
+          <ExportButton modules={modules} />
         </div>
       </div>
 
@@ -309,30 +449,7 @@ function RippleCanvasGallery() {
 }
 
 function Gallery() {
-  const hasBoardsContext = true;
-
-  if (hasBoardsContext) {
-    return <RippleCanvasGallery />;
-  }
-
-  return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-8">
-      <div className="text-center max-w-md">
-        <h1 className="text-2xl font-semibold text-gray-900 mb-3">
-          Component Preview Server
-        </h1>
-        <p className="text-gray-500 mb-4">
-          This server renders individual components for the workspace canvas.
-        </p>
-        <p className="text-sm text-gray-400">
-          Access component previews at{" "}
-          <code className="bg-gray-100 px-1.5 py-0.5 rounded text-gray-600">
-            {getPreviewExamplePath()}
-          </code>
-        </p>
-      </div>
-    </div>
-  );
+  return <RippleCanvasGallery modules={discoveredModules} />;
 }
 
 function getPreviewPath(): string | null {
