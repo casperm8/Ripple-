@@ -12,23 +12,14 @@
 # Error details
 
 ```
-Error: page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at http://localhost/sign-in
+Test timeout of 30000ms exceeded while running "beforeEach" hook.
+```
+
+```
+Error: page.goto: Test timeout of 30000ms exceeded.
 Call log:
   - navigating to "http://localhost/sign-in", waiting until "load"
 
-```
-
-# Page snapshot
-
-```yaml
-- generic [ref=e3]:
-  - generic [ref=e6]:
-    - heading "This page isn’t working" [level=1] [ref=e7]
-    - paragraph [ref=e8]:
-      - strong [ref=e9]: localhost
-      - text: is currently unable to handle this request.
-    - generic [ref=e10]: HTTP ERROR 502
-  - button "Reload" [ref=e13] [cursor=pointer]
 ```
 
 # Test source
@@ -80,7 +71,7 @@ Call log:
   44  | test.describe("Clerk appearance config — sign-in page", () => {
   45  |   test.beforeEach(async ({ page }) => {
 > 46  |     await page.goto("/sign-in");
-      |                ^ Error: page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at http://localhost/sign-in
+      |                ^ Error: page.goto: Test timeout of 30000ms exceeded.
   47  |     await page.waitForLoadState("networkidle");
   48  |   });
   49  | 

@@ -12,23 +12,7 @@
 # Error details
 
 ```
-Error: page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at http://localhost/sign-in
-Call log:
-  - navigating to "http://localhost/sign-in", waiting until "load"
-
-```
-
-# Page snapshot
-
-```yaml
-- generic [ref=e3]:
-  - generic [ref=e6]:
-    - heading "This page isn’t working" [level=1] [ref=e7]
-    - paragraph [ref=e8]:
-      - strong [ref=e9]: localhost
-      - text: is currently unable to handle this request.
-    - generic [ref=e10]: HTTP ERROR 502
-  - button "Reload" [ref=e13] [cursor=pointer]
+Test timeout of 30000ms exceeded while running "beforeEach" hook.
 ```
 
 # Test source
@@ -78,9 +62,9 @@ Call log:
   42  | /* ── Sign-in page appearance ─────────────────────────────────────────────── */
   43  | 
   44  | test.describe("Clerk appearance config — sign-in page", () => {
-  45  |   test.beforeEach(async ({ page }) => {
-> 46  |     await page.goto("/sign-in");
-      |                ^ Error: page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at http://localhost/sign-in
+> 45  |   test.beforeEach(async ({ page }) => {
+      |        ^ Test timeout of 30000ms exceeded while running "beforeEach" hook.
+  46  |     await page.goto("/sign-in");
   47  |     await page.waitForLoadState("networkidle");
   48  |   });
   49  | 
@@ -180,5 +164,4 @@ Call log:
   143 |   test("primary action button colour matches colorPrimary (#0EA5E9)", async ({ page }) => {
   144 |     /**
   145 |      * clerkAppearance.variables.colorPrimary is set to "#0EA5E9" (sky-500).
-  146 |      * Clerk uses this to tint the primary "Continue" button. Changing colorPrimary
 ```

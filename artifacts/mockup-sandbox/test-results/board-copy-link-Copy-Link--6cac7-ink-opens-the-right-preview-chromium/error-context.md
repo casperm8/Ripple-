@@ -12,23 +12,14 @@
 # Error details
 
 ```
-Error: page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at http://localhost/__mockup
+Test timeout of 30000ms exceeded.
+```
+
+```
+Error: page.goto: Test timeout of 30000ms exceeded.
 Call log:
   - navigating to "http://localhost/__mockup", waiting until "load"
 
-```
-
-# Page snapshot
-
-```yaml
-- generic [ref=e3]:
-  - generic [ref=e6]:
-    - heading "This page isn’t working" [level=1] [ref=e7]
-    - paragraph [ref=e8]:
-      - strong [ref=e9]: localhost
-      - text: is currently unable to handle this request.
-    - generic [ref=e10]: HTTP ERROR 502
-  - button "Reload" [ref=e13] [cursor=pointer]
 ```
 
 # Test source
@@ -98,7 +89,7 @@ Call log:
   62 |       page,
   63 |     }) => {
 > 64 |       await page.goto("/__mockup");
-     |                  ^ Error: page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at http://localhost/__mockup
+     |                  ^ Error: page.goto: Test timeout of 30000ms exceeded.
   65 |       await page.waitForLoadState("networkidle");
   66 | 
   67 |       const copyButton = page.getByRole("button", { name: board.ariaLabel });
