@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import type { Easing } from "framer-motion";
+import { usePdfExport } from "../../../PdfExportContext";
 
 export const RIPPLE_RINGS = [
   { delay: 0,    baseOpacity: 0.7  },
@@ -32,6 +33,7 @@ export default function AnimatedRippleIcon({
   size?: number;
 }) {
   const shouldReduce = useReducedMotion();
+  const isPdfExport = usePdfExport();
   const cx = size / 2;
   const cy = size / 2;
   const coreR = size * 0.143;
@@ -40,7 +42,7 @@ export default function AnimatedRippleIcon({
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} fill="none">
       <circle cx={cx} cy={cy} r={coreR} fill={color} />
       {RIPPLE_RINGS.map((ring, i) => {
-        const { animate, transition, style } = getRippleRingProps(ring.baseOpacity, ring.delay, shouldReduce);
+        const { animate, transition, style } = getRippleRingProps(ring.baseOpacity, ring.delay, shouldReduce || isPdfExport);
         return (
           <motion.circle
             key={i}

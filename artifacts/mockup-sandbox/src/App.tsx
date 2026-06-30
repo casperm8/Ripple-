@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef, useCallback, type ComponentType } from "react";
 import { createRoot } from "react-dom/client";
+import { PdfExportContext } from "./PdfExportContext";
 
 import { modules as discoveredModules } from "./.generated/mockup-components";
 import { exportBrandKitPdf, type BoardExportEntry } from "./exportBrandKitPdf";
@@ -304,7 +305,11 @@ async function renderBoardToElement(
 
   const renderPromise = (async () => {
     await new Promise<void>((resolve) => {
-      root.render(<Comp />);
+      root.render(
+        <PdfExportContext.Provider value={true}>
+          <Comp />
+        </PdfExportContext.Provider>,
+      );
       requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
     });
     await waitForBoardReady(container);
