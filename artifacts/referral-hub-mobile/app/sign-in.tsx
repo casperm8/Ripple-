@@ -20,6 +20,12 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColors } from "@/hooks/useColors";
+import {
+  CLERK_VERIFICATION_STRATEGY,
+  CLERK_OAUTH_PROVIDERS,
+  extractClerkError,
+  extractClerkException,
+} from "@/hooks/useClerkConfig";
 import Svg, { Circle } from "react-native-svg";
 
 WebBrowser.maybeCompleteAuthSession();
@@ -62,11 +68,6 @@ const gStyles = StyleSheet.create({
   },
 });
 
-function extractClerkErrorMessage(error: unknown, fallback: string): string {
-  if (!error) return fallback;
-  const e = error as Record<string, any>;
-  return e.longMessage ?? e.message ?? fallback;
-}
 
 export default function SignInScreen() {
   const colors = useColors();
@@ -90,7 +91,7 @@ export default function SignInScreen() {
   const anyLoading = loading || googleLoading || appleLoading;
 
   const handleOAuth = async (
-    strategy: "oauth_google" | "oauth_apple",
+    strategy: (typeof CLERK_OAUTH_PROVIDERS)[number]["strategy"],
     setOAuthLoading: (v: boolean) => void,
     label: string,
   ) => {
@@ -107,7 +108,7 @@ export default function SignInScreen() {
         router.replace("/(tabs)");
       }
     } catch (e: any) {
-      setError(e.errors?.[0]?.longMessage ?? e.errors?.[0]?.message ?? `${label} sign-in failed.`);
+      setError(extractClerkException(e, `${label} sign-in failed.`));
     } finally {
       setOAuthLoading(false);
     }
@@ -120,25 +121,25 @@ export default function SignInScreen() {
     try {
       const { error: createError } = await signIn.create({ identifier: email });
       if (createError) {
-        setError(extractClerkErrorMessage(createError, "Sign in failed."));
+        setError(extractClerkError(createError, "Sign in failed."));
         return;
       }
       const { error: pwError } = await signIn.password({ password });
       if (pwError) {
-        setError(extractClerkErrorMessage(pwError, "Sign in failed."));
+        setError(extractClerkError(pwError, "Sign in failed."));
         return;
       }
       if (signIn.status === "complete") {
         const { error: finalizeError } = await signIn.finalize();
         if (finalizeError) {
-          setError(extractClerkErrorMessage(finalizeError, "Sign in failed."));
+          setError(extractClerkError(finalizeError, "Sign in failed."));
           return;
         }
         if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         router.replace("/(tabs)");
       }
     } catch (e: any) {
-      setError(e.errors?.[0]?.longMessage ?? e.errors?.[0]?.message ?? "Sign in failed.");
+      setError(extractClerkException(e, "Sign in failed."));
     } finally {
       setLoading(false);
     }
@@ -151,17 +152,22 @@ export default function SignInScreen() {
     try {
       const { error: createError } = await signUp.password({ emailAddress: email, password });
       if (createError) {
-        setError(extractClerkErrorMessage(createError, "Sign up failed."));
+        setError(extractClerkError(createError, "Sign up failed."));
         return;
       }
-      const { error: sendError } = await signUp.verifications.sendEmailCode();
+      // Verification strategy is driven by CLERK_VERIFICATION_STRATEGY.
+      // Changing that constant here is the single place to update both flows.
+      const { error: sendError } =
+        CLERK_VERIFICATION_STRATEGY === "email_code"
+          ? await signUp.verifications.sendEmailCode()
+          : { error: new Error(`Unsupported verification strategy: ${CLERK_VERIFICATION_STRATEGY}`) };
       if (sendError) {
-        setError(extractClerkErrorMessage(sendError, "Sign up failed."));
+        setError(extractClerkError(sendError, "Sign up failed."));
         return;
       }
       setMode("verify");
     } catch (e: any) {
-      setError(e.errors?.[0]?.longMessage ?? e.errors?.[0]?.message ?? "Sign up failed.");
+      setError(extractClerkException(e, "Sign up failed."));
     } finally {
       setLoading(false);
     }
@@ -172,22 +178,26 @@ export default function SignInScreen() {
     setLoading(true);
     setError("");
     try {
-      const { error: verifyError } = await signUp.verifications.verifyEmailCode({ code: otp });
+      // Verify using the same strategy that was used to send the code.
+      const { error: verifyError } =
+        CLERK_VERIFICATION_STRATEGY === "email_code"
+          ? await signUp.verifications.verifyEmailCode({ code: otp })
+          : { error: new Error(`Unsupported verification strategy: ${CLERK_VERIFICATION_STRATEGY}`) };
       if (verifyError) {
-        setError(extractClerkErrorMessage(verifyError, "Verification failed."));
+        setError(extractClerkError(verifyError, "Verification failed."));
         return;
       }
       if (signUp.status === "complete") {
         const { error: finalizeError } = await signUp.finalize();
         if (finalizeError) {
-          setError(extractClerkErrorMessage(finalizeError, "Verification failed."));
+          setError(extractClerkError(finalizeError, "Verification failed."));
           return;
         }
         if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         router.replace("/(tabs)");
       }
     } catch (e: any) {
-      setError(e.errors?.[0]?.longMessage ?? e.errors?.[0]?.message ?? "Verification failed.");
+      setError(extractClerkException(e, "Verification failed."));
     } finally {
       setLoading(false);
     }
@@ -257,13 +267,13 @@ export default function SignInScreen() {
           {/* OAuth buttons */}
           {mode !== "verify" && (
             <View style={styles.oauthRow}>
-              {/* Google */}
+              {/* Google — strategy driven by CLERK_OAUTH_PROVIDERS[0] */}
               <Pressable
                 style={({ pressed }) => [
                   styles.oauthBtn,
                   { borderColor: colors.border, backgroundColor: colors.card, opacity: pressed || googleLoading ? 0.7 : 1 },
                 ]}
-                onPress={() => handleOAuth("oauth_google", setGoogleLoading, "Google")}
+                onPress={() => handleOAuth(CLERK_OAUTH_PROVIDERS[0].strategy, setGoogleLoading, CLERK_OAUTH_PROVIDERS[0].label)}
                 disabled={anyLoading}
               >
                 {googleLoading ? (
@@ -271,19 +281,19 @@ export default function SignInScreen() {
                 ) : (
                   <>
                     <GoogleIcon />
-                    <Text style={[styles.oauthText, { color: colors.foreground }]}>Google</Text>
+                    <Text style={[styles.oauthText, { color: colors.foreground }]}>{CLERK_OAUTH_PROVIDERS[0].label}</Text>
                   </>
                 )}
               </Pressable>
 
-              {/* Apple */}
+              {/* Apple — strategy driven by CLERK_OAUTH_PROVIDERS[1] */}
               <Pressable
                 style={({ pressed }) => [
                   styles.oauthBtn,
                   styles.appleBtn,
                   { opacity: pressed || appleLoading ? 0.85 : 1 },
                 ]}
-                onPress={() => handleOAuth("oauth_apple", setAppleLoading, "Apple")}
+                onPress={() => handleOAuth(CLERK_OAUTH_PROVIDERS[1].strategy, setAppleLoading, CLERK_OAUTH_PROVIDERS[1].label)}
                 disabled={anyLoading}
               >
                 {appleLoading ? (
@@ -291,7 +301,7 @@ export default function SignInScreen() {
                 ) : (
                   <>
                     <Ionicons name="logo-apple" size={18} color="#FFFFFF" />
-                    <Text style={styles.appleText}>Apple</Text>
+                    <Text style={styles.appleText}>{CLERK_OAUTH_PROVIDERS[1].label}</Text>
                   </>
                 )}
               </Pressable>
