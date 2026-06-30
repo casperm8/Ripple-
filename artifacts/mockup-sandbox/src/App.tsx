@@ -129,7 +129,7 @@ const RIPPLE_BOARDS = [
     path: "ripple/Board4Guidelines",
     label: "Board 4",
     title: "Brand Guidelines",
-    description: "Color rules, type hierarchy, voice & tone, accessibility",
+    description: "Color rules, type hierarchy, voice & tone, motion guidelines, accessibility",
     color: "#0284C7",
   },
 ];
