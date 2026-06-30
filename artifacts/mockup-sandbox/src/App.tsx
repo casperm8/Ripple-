@@ -133,7 +133,7 @@ const RIPPLE_BOARDS = [
   },
 ];
 
-type ExportState = "idle" | "loading" | "done" | "error";
+type ExportState = "idle" | "loading" | "done" | "partial" | "error";
 
 function BoardDownloadButton({
   board,
@@ -272,35 +272,83 @@ async function renderBoardToElement(
   return container;
 }
 
+/** Creates an off-screen placeholder element for a board that failed to render. */
+function createFailedBoardPlaceholder(title: string): HTMLElement {
+  const el = document.createElement("div");
+  el.style.cssText =
+    "position:fixed;left:-9999px;top:0;width:1440px;height:900px;" +
+    "background:#F0FAFF;display:flex;flex-direction:column;" +
+    "align-items:center;justify-content:center;gap:12px;z-index:-1;";
+
+  const heading = document.createElement("p");
+  heading.textContent = title;
+  heading.style.cssText =
+    "font-family:sans-serif;font-size:24px;font-weight:700;color:#64748B;margin:0;";
+
+  const sub = document.createElement("p");
+  sub.textContent = "This board failed to render and was skipped.";
+  sub.style.cssText =
+    "font-family:sans-serif;font-size:14px;color:#94A3B8;margin:0;";
+
+  el.appendChild(heading);
+  el.appendChild(sub);
+  document.body.appendChild(el);
+  return el;
+}
+
 function ExportButton({ modules }: { modules: ModuleMap }) {
   const [exportState, setExportState] = useState<ExportState>("idle");
   const [progress, setProgress] = useState(0);
+  const [failedBoardNames, setFailedBoardNames] = useState<string[]>([]);
   const containersRef = useRef<HTMLElement[]>([]);
 
   const handleExport = useCallback(async () => {
     setExportState("loading");
     setProgress(0);
+    setFailedBoardNames([]);
     containersRef.current = [];
 
     try {
       const entries: BoardExportEntry[] = [];
+      const renderFailures: string[] = [];
 
       for (let i = 0; i < RIPPLE_BOARDS.length; i++) {
         const board = RIPPLE_BOARDS[i];
         setProgress(Math.round((i / RIPPLE_BOARDS.length) * 70));
-        const el = await renderBoardToElement(modules, board.path);
-        containersRef.current.push(el);
-        entries.push({ element: el, title: board.title });
+
+        try {
+          const el = await renderBoardToElement(modules, board.path);
+          containersRef.current.push(el);
+          entries.push({ element: el, title: board.title });
+        } catch (renderErr) {
+          console.error(`[PDF export] Board "${board.title}" failed to render:`, renderErr);
+          renderFailures.push(board.title);
+          const placeholder = createFailedBoardPlaceholder(board.title);
+          containersRef.current.push(placeholder);
+          entries.push({ element: placeholder, title: board.title, failed: true });
+        }
       }
 
-      await exportBrandKitPdf(entries, (step, total) => {
+      const { failedBoards: canvasFailures } = await exportBrandKitPdf(entries, (step, total) => {
         setProgress(70 + Math.round((step / total) * 30));
       });
 
-      setExportState("done");
-      setTimeout(() => setExportState("idle"), 3000);
+      const allFailed = [...new Set([...renderFailures, ...canvasFailures])];
+
+      if (allFailed.length === 0) {
+        setExportState("done");
+        setTimeout(() => setExportState("idle"), 3000);
+      } else if (allFailed.length < RIPPLE_BOARDS.length) {
+        setFailedBoardNames(allFailed);
+        setExportState("partial");
+        setTimeout(() => setExportState("idle"), 6000);
+      } else {
+        setFailedBoardNames(allFailed);
+        setExportState("error");
+        setTimeout(() => setExportState("idle"), 6000);
+      }
     } catch (err) {
-      console.error("PDF export failed:", err);
+      console.error("[PDF export] Unexpected failure:", err);
       setExportState("error");
       setTimeout(() => setExportState("idle"), 4000);
     } finally {
@@ -318,55 +366,83 @@ function ExportButton({ modules }: { modules: ModuleMap }) {
       ? `Exporting… ${progress}%`
       : exportState === "done"
         ? "✓ Downloaded!"
-        : exportState === "error"
-          ? "Export failed"
-          : "⬇ Download PDF";
+        : exportState === "partial"
+          ? `⚠ Downloaded (${failedBoardNames.length} board${failedBoardNames.length > 1 ? "s" : ""} skipped)`
+          : exportState === "error"
+            ? failedBoardNames.length > 0
+              ? `✗ All boards failed`
+              : "✗ Export failed"
+            : "⬇ Download PDF";
 
   const bg =
     exportState === "done"
       ? "#16A34A"
-      : exportState === "error"
-        ? "#DC2626"
-        : "#0EA5E9";
+      : exportState === "partial"
+        ? "#D97706"
+        : exportState === "error"
+          ? "#DC2626"
+          : "#0EA5E9";
+
+  const tooltip =
+    exportState === "partial"
+      ? `Skipped: ${failedBoardNames.join(", ")}`
+      : exportState === "error" && failedBoardNames.length > 0
+        ? `Failed: ${failedBoardNames.join(", ")}`
+        : undefined;
 
   return (
-    <button
-      onClick={handleExport}
-      disabled={isLoading}
-      style={{
-        fontFamily: "'Nunito', sans-serif",
-        fontWeight: 700,
-        fontSize: 13,
-        color: "#FFFFFF",
-        background: bg,
-        border: "none",
-        borderRadius: 10,
-        padding: "9px 18px",
-        cursor: isLoading ? "not-allowed" : "pointer",
-        opacity: isLoading ? 0.8 : 1,
-        transition: "background 0.2s, opacity 0.2s",
-        whiteSpace: "nowrap",
-        display: "flex",
-        alignItems: "center",
-        gap: 6,
-        minWidth: 148,
-        justifyContent: "center",
-      }}
-    >
-      {isLoading && (
-        <span style={{
-          display: "inline-block",
-          width: 13,
-          height: 13,
-          border: "2px solid rgba(255,255,255,0.4)",
-          borderTopColor: "#fff",
-          borderRadius: "50%",
-          animation: "spin 0.7s linear infinite",
-        }} />
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
+      <button
+        onClick={handleExport}
+        disabled={isLoading}
+        title={tooltip}
+        style={{
+          fontFamily: "'Nunito', sans-serif",
+          fontWeight: 700,
+          fontSize: 13,
+          color: "#FFFFFF",
+          background: bg,
+          border: "none",
+          borderRadius: 10,
+          padding: "9px 18px",
+          cursor: isLoading ? "not-allowed" : "pointer",
+          opacity: isLoading ? 0.8 : 1,
+          transition: "background 0.2s, opacity 0.2s",
+          whiteSpace: "nowrap",
+          display: "flex",
+          alignItems: "center",
+          gap: 6,
+          minWidth: 148,
+          justifyContent: "center",
+        }}
+      >
+        {isLoading && (
+          <span style={{
+            display: "inline-block",
+            width: 13,
+            height: 13,
+            border: "2px solid rgba(255,255,255,0.4)",
+            borderTopColor: "#fff",
+            borderRadius: "50%",
+            animation: "spin 0.7s linear infinite",
+          }} />
+        )}
+        {label}
+        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+      </button>
+      {(exportState === "partial" || (exportState === "error" && failedBoardNames.length > 0)) && (
+        <p style={{
+          fontFamily: "'Inter', sans-serif",
+          fontSize: 11,
+          color: exportState === "partial" ? "#D97706" : "#DC2626",
+          margin: 0,
+          textAlign: "right",
+          maxWidth: 260,
+        }}>
+          {exportState === "partial" ? "Skipped" : "Failed"}: {failedBoardNames.join(", ")}
+        </p>
       )}
-      {label}
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-    </button>
+    </div>
   );
 }
 
