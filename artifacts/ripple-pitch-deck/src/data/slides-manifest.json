@@ -78,5 +78,13 @@
     "title": "What's Ahead",
     "description": "Three-phase roadmap: brand rollout, partner co-branding kit, creator program.",
     "speakerNotes": "• Phase 1 — Brand Rollout: update all in-app surfaces, app store listings, and owned marketing channels. Target completion: 4 weeks.\n• Phase 2 — Partner Co-Branding Kit: deliver a self-serve kit so partners can apply Ripple's visual language to their own channels without needing our design team for every asset.\n• Phase 3 — Creator Program: equip top referrers with co-branded creator tools, leaning into the community-as-brand-ambassador opportunity the Ripple name sets up perfectly.\n• Each phase has clear owners and success metrics — ask us after the presentation for the full project timeline.\n• Close strong: \"Ripple is built to spread. We can't wait to build this with you.\""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567811",
+    "position": 11,
+    "filepath": "src/pages/slides/Slide11Closing.tsx",
+    "title": "Let's Build Together",
+    "description": "Closing CTA: Ripple logo lockup, tagline, live demo link, and contact information on the dark blue gradient.",
+    "speakerNotes": "• This is your moment to invite action — direct stakeholders to the live demo so they can experience the product right now, not just hear about it.\n• The demo URL (referralhub.replit.app) goes live the same day this deck is shared externally — make sure the link is confirmed before sending.\n• hello@ripple.app routes to the brand and partnerships team; response SLA is 24 hours on weekdays.\n• Social handles are claimed across LinkedIn, X, and Instagram — follow and tag us if you're sharing any Ripple content publicly.\n• Leave time for Q&A after this slide; most questions after a brand presentation are about partner asset access and co-branding rules — the brand board in the Referral Hub app covers both."
   }
 ]
