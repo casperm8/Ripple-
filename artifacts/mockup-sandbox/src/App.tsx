@@ -133,8 +133,8 @@ const RIPPLE_BOARDS = [
   },
 ];
 
-/** Maximum ms to wait for a board to finish rendering before aborting. */
-const RENDER_TIMEOUT_MS = 3000;
+/** Maximum ms to wait for a single board to fully render before aborting the export. */
+const BOARD_RENDER_TIMEOUT_MS = 8000;
 /** Minimum settle time (ms) after images load, to let CSS animations paint. */
 const MIN_SETTLE_MS = 400;
 
@@ -249,23 +249,9 @@ function BoardDownloadButton({
 /**
  * Waits until all `<img>` elements inside `container` have loaded (or errored),
  * then waits an additional MIN_SETTLE_MS for CSS animations to paint.
- * Rejects with a descriptive error if `timeoutMs` elapses first.
  */
-function waitForBoardReady(container: HTMLElement, timeoutMs: number): Promise<void> {
+function waitForBoardReady(container: HTMLElement): Promise<void> {
   return new Promise<void>((resolve, reject) => {
-    let settled = false;
-
-    const timer = setTimeout(() => {
-      if (settled) return;
-      settled = true;
-      reject(
-        new Error(
-          `Board render timed out after ${timeoutMs / 1000}s. ` +
-          `The board may have animations or assets that are still loading.`,
-        ),
-      );
-    }, timeoutMs);
-
     async function settle(): Promise<void> {
       const images = Array.from(container.querySelectorAll<HTMLImageElement>("img"));
       const pending = images.filter((img) => !img.complete);
@@ -283,28 +269,17 @@ function waitForBoardReady(container: HTMLElement, timeoutMs: number): Promise<v
       }
 
       await new Promise<void>((res) => setTimeout(res, MIN_SETTLE_MS));
-
-      if (!settled) {
-        settled = true;
-        clearTimeout(timer);
-        resolve();
-      }
+      resolve();
     }
 
-    settle().catch((err) => {
-      if (!settled) {
-        settled = true;
-        clearTimeout(timer);
-        reject(err);
-      }
-    });
+    settle().catch(reject);
   });
 }
 
 async function renderBoardToElement(
   modules: ModuleMap,
   boardPath: string,
-  timeoutMs = RENDER_TIMEOUT_MS,
+  timeoutMs = BOARD_RENDER_TIMEOUT_MS,
 ): Promise<HTMLElement> {
   const key = `./components/mockups/${boardPath}.tsx`;
   const loader = modules[key];
@@ -327,14 +302,34 @@ async function renderBoardToElement(
   const Comp = comp;
   const root = createRoot(container);
 
-  await new Promise<void>((resolve) => {
-    root.render(<Comp />);
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-  });
+  const renderPromise = (async () => {
+    await new Promise<void>((resolve) => {
+      root.render(<Comp />);
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    });
+    await waitForBoardReady(container);
+    return container;
+  })();
 
-  await waitForBoardReady(container, timeoutMs);
+  const timeoutPromise = new Promise<never>((_, reject) =>
+    setTimeout(
+      () =>
+        reject(
+          new Error(
+            `Board "${boardPath}" timed out after ${timeoutMs / 1000} s — ` +
+            `it may be loading remote fonts or running a long animation.`,
+          ),
+        ),
+      timeoutMs,
+    ),
+  );
 
-  return container;
+  try {
+    return await Promise.race([renderPromise, timeoutPromise]);
+  } catch (err) {
+    if (container.parentNode) container.parentNode.removeChild(container);
+    throw err;
+  }
 }
 
 /** Creates an off-screen placeholder element for a board that failed to render. */
