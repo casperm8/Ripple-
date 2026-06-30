@@ -98,33 +98,55 @@ router.post("/", async (req, res) => {
 
   const isPro = user.tier === "pro";
 
-  if (!isPro) {
-    const weekStart = new Date();
-    weekStart.setDate(weekStart.getDate() - weekStart.getDay());
-    weekStart.setHours(0, 0, 0, 0);
-
-    const [weeklyPostsResult] = await db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(codesTable)
-      .where(and(eq(codesTable.userId, user.id), gte(codesTable.createdAt, weekStart)));
-
-    if (weeklyPostsResult.count >= 2) {
-      res.status(400).json({ error: "Weekly post limit reached. Upgrade to Pro for unlimited posts." });
-      return;
-    }
-  }
-
   const { title, description, code, category, maxClaims, expiresAt } = parsed.data;
 
-  const [newCode] = await db.insert(codesTable).values({
-    userId: user.id,
-    title,
-    description,
-    code,
-    category: category.toLowerCase(),
-    maxClaims,
-    expiresAt: expiresAt ? new Date(expiresAt) : undefined,
-  }).returning();
+  let newCode: Awaited<ReturnType<typeof db.transaction<any>>>;
+
+  try {
+    newCode = await db.transaction(async (tx) => {
+      if (!isPro) {
+        // Acquire a row-level lock on the user record to serialize concurrent
+        // post attempts from the same free account. The weekly count is then
+        // read inside the lock, so no two requests from this user can both
+        // observe a sub-limit count and both proceed to insert.
+        await tx.select().from(usersTable)
+          .where(eq(usersTable.id, user.id))
+          .for("update")
+          .limit(1);
+
+        const weekStart = new Date();
+        weekStart.setDate(weekStart.getDate() - weekStart.getDay());
+        weekStart.setHours(0, 0, 0, 0);
+
+        const [weeklyPostsResult] = await tx
+          .select({ count: sql<number>`count(*)::int` })
+          .from(codesTable)
+          .where(and(eq(codesTable.userId, user.id), gte(codesTable.createdAt, weekStart)));
+
+        if (weeklyPostsResult.count >= 2) {
+          const err: any = new Error("Weekly post limit reached. Upgrade to Pro for unlimited posts.");
+          err.status = 400;
+          throw err;
+        }
+      }
+
+      const [inserted] = await tx.insert(codesTable).values({
+        userId: user.id,
+        title,
+        description,
+        code,
+        category: category.toLowerCase(),
+        maxClaims,
+        expiresAt: expiresAt ? new Date(expiresAt) : undefined,
+      }).returning();
+
+      return inserted;
+    });
+  } catch (err: any) {
+    const status = err.status ?? 500;
+    res.status(status).json({ error: err.message ?? "Internal server error" });
+    return;
+  }
 
   const now = new Date();
   res.status(201).json({
