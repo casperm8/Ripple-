@@ -90,7 +90,7 @@ isValidation = true
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "CHROMIUM_PATH=/nix/store/qa9cnw4v5xkxyip6mb9kxqfq1z4x2dx1-chromium-138.0.7204.100/bin/chromium pnpm --filter @workspace/ripple-pitch-deck test:e2e"
+args = "CHROMIUM_PATH=$(which chromium) pnpm --filter @workspace/ripple-pitch-deck test:e2e"
 
 [[workflows.workflow]]
 name = "canvas-board-copy-link"
