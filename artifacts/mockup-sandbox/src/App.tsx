@@ -91,7 +91,17 @@ function PreviewRenderer({
 }
 
 function getBasePath(): string {
-  return import.meta.env.BASE_URL.replace(/\/$/, "");
+  const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+  if (base === "") {
+    console.warn(
+      "[Canvas] BASE_URL resolved to an empty string — BASE_PATH is set to \"/\" " +
+      "(or is unset). Copy Link URLs will be rooted at the origin without the " +
+      "canvas sub-path prefix. If this canvas is mounted at a sub-path " +
+      "(e.g. /__mockup/), set BASE_PATH to that value so copied links " +
+      "correctly include the sub-path.",
+    );
+  }
+  return base;
 }
 
 function getPreviewExamplePath(): string {
