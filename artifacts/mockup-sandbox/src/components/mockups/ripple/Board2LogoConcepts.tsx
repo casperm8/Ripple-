@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import AnimatedRippleIcon, { RIPPLE_RINGS, getRippleRingProps } from "./AnimatedRippleIcon";
 import { useBoardExportReady } from "../../../hooks/useBoardExportReady";
+import { usePdfExport } from "../../../PdfExportContext";
 
 const S: Record<string, React.CSSProperties> = {
   page: {
@@ -60,6 +61,7 @@ function AnimatedWordmarkSVG({
   size?: number;
 }) {
   const shouldReduce = useReducedMotion();
+  const isPdfExport = usePdfExport();
   const rings = [
     { r: 12, sw: 2.5, ...RIPPLE_RINGS[0] },
     { r: 20, sw: 2,   ...RIPPLE_RINGS[1] },
@@ -75,7 +77,7 @@ function AnimatedWordmarkSVG({
     >
       <circle cx="24" cy="24" r="6" fill={color} />
       {rings.map((ring, i) => {
-        const { animate, transition, style } = getRippleRingProps(ring.baseOpacity, ring.delay, shouldReduce);
+        const { animate, transition, style } = getRippleRingProps(ring.baseOpacity, ring.delay, shouldReduce || isPdfExport);
         return (
           <motion.circle
             key={i}
@@ -139,6 +141,7 @@ function AnimatedIconTextSVG({
   textColor?: string;
 }) {
   const shouldReduce = useReducedMotion();
+  const isPdfExport = usePdfExport();
   const rings = [
     { r: 14, sw: 2.5, ...RIPPLE_RINGS[0] },
     { r: 23, sw: 2,   ...RIPPLE_RINGS[1] },
@@ -153,7 +156,7 @@ function AnimatedIconTextSVG({
     >
       <circle cx="28" cy="28" r="7" fill={color} />
       {rings.map((ring, i) => {
-        const { animate, transition, style } = getRippleRingProps(ring.baseOpacity, ring.delay, shouldReduce);
+        const { animate, transition, style } = getRippleRingProps(ring.baseOpacity, ring.delay, shouldReduce || isPdfExport);
         return (
           <motion.circle
             key={i}
@@ -176,6 +179,7 @@ function AnimatedIconTextSVG({
 
 function AnimatedAppIconSVG({ size = 80 }: { size?: number }) {
   const shouldReduce = useReducedMotion();
+  const isPdfExport = usePdfExport();
   const s = size / 80;
   const cx = size / 2;
   const cy = size / 2;
@@ -208,7 +212,7 @@ function AnimatedAppIconSVG({ size = 80 }: { size?: number }) {
       </defs>
       <circle cx={cx} cy={cy} r={10 * s} fill="white" />
       {rings.map((ring, i) => {
-        const { animate, transition, style } = getRippleRingProps(ring.baseOpacity, ring.delay, shouldReduce);
+        const { animate, transition, style } = getRippleRingProps(ring.baseOpacity, ring.delay, shouldReduce || isPdfExport);
         return (
           <motion.circle
             key={i}
