@@ -103,14 +103,14 @@ export default function ProfileScreen() {
         </LinearGradient>
         <View style={[styles.gateSheet, { backgroundColor: colors.background }]}>
           <Text style={[styles.gateTitle, { color: colors.foreground }]} maxFontSizeMultiplier={1.4}>Your Profile</Text>
-          <Text style={[styles.gateSub, { color: colors.mutedForeground }]}>
+          <Text style={[styles.gateSub, { color: colors.mutedForeground }]} maxFontSizeMultiplier={1.3}>
             Sign in to manage your account and track your activity.
           </Text>
           <Pressable
             style={({ pressed }) => [styles.gateBtn, { backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 }]}
             onPress={() => router.push("/sign-in")}
           >
-            <Text style={[styles.gateBtnText, { color: colors.primaryForeground }]}>Sign In</Text>
+            <Text style={[styles.gateBtnText, { color: colors.primaryForeground }]} maxFontSizeMultiplier={1.0}>Sign In</Text>
           </Pressable>
         </View>
       </View>
@@ -151,14 +151,14 @@ export default function ProfileScreen() {
       >
         <View style={styles.avatarRing}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarInitial}>{initial}</Text>
+            <Text style={styles.avatarInitial} maxFontSizeMultiplier={1.0}>{initial}</Text>
           </View>
         </View>
         <Text style={styles.headerName} maxFontSizeMultiplier={1.4}>{name}</Text>
-        <Text style={styles.headerEmail}>{email}</Text>
+        <Text style={styles.headerEmail} maxFontSizeMultiplier={1.3}>{email}</Text>
         <View style={[styles.tierBadge, { backgroundColor: isPro ? "#FBBF24" : "rgba(255,255,255,0.2)" }]}>
           {isPro && <Feather name="zap" size={11} color="#92400E" />}
-          <Text style={[styles.tierText, { color: isPro ? "#92400E" : "rgba(255,255,255,0.9)" }]}>
+          <Text style={[styles.tierText, { color: isPro ? "#92400E" : "rgba(255,255,255,0.9)" }]} maxFontSizeMultiplier={1.0}>
             {isPro ? "Pro Member" : "Free Tier"}
           </Text>
         </View>
@@ -168,22 +168,22 @@ export default function ProfileScreen() {
         {me && (
           <View style={styles.statsRow}>
             <View style={[styles.statCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-              <Text style={[styles.statNum, { color: colors.primary }]}>
+              <Text style={[styles.statNum, { color: colors.primary }]} maxFontSizeMultiplier={1.4}>
                 {me.codesPostedThisWeek}
                 {me.weeklyPostLimit != null && (
-                  <Text style={[styles.statDenom, { color: colors.mutedForeground }]}>/{me.weeklyPostLimit}</Text>
+                  <Text style={[styles.statDenom, { color: colors.mutedForeground }]} maxFontSizeMultiplier={1.4}>/{me.weeklyPostLimit}</Text>
                 )}
               </Text>
-              <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>Posts this week</Text>
+              <Text style={[styles.statLabel, { color: colors.mutedForeground }]} maxFontSizeMultiplier={1.3}>Posts this week</Text>
             </View>
             <View style={[styles.statCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-              <Text style={[styles.statNum, { color: colors.primary }]}>
+              <Text style={[styles.statNum, { color: colors.primary }]} maxFontSizeMultiplier={1.4}>
                 {me.requestsToday}
                 {me.dailyRequestLimit != null && (
-                  <Text style={[styles.statDenom, { color: colors.mutedForeground }]}>/{me.dailyRequestLimit}</Text>
+                  <Text style={[styles.statDenom, { color: colors.mutedForeground }]} maxFontSizeMultiplier={1.4}>/{me.dailyRequestLimit}</Text>
                 )}
               </Text>
-              <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>Claims today</Text>
+              <Text style={[styles.statLabel, { color: colors.mutedForeground }]} maxFontSizeMultiplier={1.3}>Claims today</Text>
             </View>
           </View>
         )}
@@ -206,10 +206,10 @@ export default function ProfileScreen() {
                     )}
                   </View>
                   <View>
-                    <Text style={styles.upgradeTitle}>
+                    <Text style={styles.upgradeTitle} maxFontSizeMultiplier={1.3}>
                       {checkoutLoading ? "Opening checkout…" : "Upgrade to Pro"}
                     </Text>
-                    <Text style={styles.upgradeDesc}>$9.99/mo · Unlimited claims · No ads</Text>
+                    <Text style={styles.upgradeDesc} maxFontSizeMultiplier={1.3}>$9.99/mo · Unlimited claims · No ads</Text>
                   </View>
                 </View>
                 {!checkoutLoading && <Feather name="arrow-right" size={18} color="rgba(255,255,255,0.7)" />}
@@ -235,7 +235,7 @@ export default function ProfileScreen() {
                   <Feather name="credit-card" size={16} color={colors.primary} />
                 )}
               </View>
-              <Text style={[styles.menuLabel, { color: colors.foreground }]}>
+              <Text style={[styles.menuLabel, { color: colors.foreground }]} maxFontSizeMultiplier={1.3}>
                 {portalLoading ? "Opening portal…" : "Manage Billing"}
               </Text>
               <Feather name="chevron-right" size={16} color={colors.mutedForeground} />
@@ -249,12 +249,12 @@ export default function ProfileScreen() {
             <View style={[styles.menuIconBox, { backgroundColor: colors.destructive + "15" }]}>
               <Feather name="log-out" size={16} color={colors.destructive} />
             </View>
-            <Text style={[styles.menuLabel, { color: colors.destructive }]}>Sign Out</Text>
+            <Text style={[styles.menuLabel, { color: colors.destructive }]} maxFontSizeMultiplier={1.3}>Sign Out</Text>
             <Feather name="chevron-right" size={16} color={colors.destructive + "60"} />
           </Pressable>
         </View>
 
-        <Text style={[styles.footer, { color: colors.mutedForeground }]}>
+        <Text style={[styles.footer, { color: colors.mutedForeground }]} maxFontSizeMultiplier={1.3}>
           Ripple · Every referral creates a ripple
         </Text>
       </View>

@@ -86,10 +86,10 @@ export default function BrowseScreen() {
             <View style={styles.logoIcon}>
               <RippleIconMark size={18} color="#FFFFFF" />
             </View>
-            <Text style={styles.logoText}>Ripple</Text>
+            <Text style={styles.logoText} maxFontSizeMultiplier={1.0}>Ripple</Text>
           </View>
           <Text style={styles.heroTitle} maxFontSizeMultiplier={1.4}>Browse Codes</Text>
-          <Text style={styles.heroSub}>
+          <Text style={styles.heroSub} maxFontSizeMultiplier={1.3}>
             {data?.total != null ? `${data.total} referral codes available` : "Find deals, save money"}
           </Text>
         </View>
@@ -104,6 +104,7 @@ export default function BrowseScreen() {
             placeholderTextColor="#9CA3AF"
             returnKeyType="search"
             autoCorrect={false}
+            maxFontSizeMultiplier={1.2}
           />
           {search.length > 0 && (
             <Pressable onPress={() => setSearch("")} style={styles.clearBtn}>
@@ -128,7 +129,7 @@ export default function BrowseScreen() {
                   { backgroundColor: active ? catColor : colors.muted },
                 ]}
               >
-                <Text style={[styles.catPillText, { color: active ? "#fff" : colors.mutedForeground, fontFamily: active ? "Inter_600SemiBold" : "Inter_400Regular" }]}>
+                <Text style={[styles.catPillText, { color: active ? "#fff" : colors.mutedForeground, fontFamily: active ? "Inter_600SemiBold" : "Inter_400Regular" }]} maxFontSizeMultiplier={1.0}>
                   {c}
                 </Text>
               </Pressable>

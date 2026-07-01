@@ -111,14 +111,14 @@ export default function PostScreen() {
         </LinearGradient>
         <View style={[styles.gateSheet, { backgroundColor: colors.background }]}>
           <Text style={[styles.gateTitle, { color: colors.foreground }]} maxFontSizeMultiplier={1.4}>Sign in to post</Text>
-          <Text style={[styles.gateSub, { color: colors.mutedForeground }]}>
+          <Text style={[styles.gateSub, { color: colors.mutedForeground }]} maxFontSizeMultiplier={1.3}>
             Share your referral codes with thousands of users.
           </Text>
           <Pressable
             style={({ pressed }) => [styles.gateBtn, { backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 }]}
             onPress={() => router.push("/sign-in")}
           >
-            <Text style={[styles.gateBtnText, { color: colors.primaryForeground }]}>Sign In</Text>
+            <Text style={[styles.gateBtnText, { color: colors.primaryForeground }]} maxFontSizeMultiplier={1.0}>Sign In</Text>
           </Pressable>
         </View>
       </View>
@@ -161,7 +161,7 @@ export default function PostScreen() {
         style={[styles.header, { paddingTop: topPad + 12 }]}
       >
         <Text style={styles.headerTitle} maxFontSizeMultiplier={1.4}>Share a Code</Text>
-        <Text style={styles.headerSub}>Help others save money</Text>
+        <Text style={styles.headerSub} maxFontSizeMultiplier={1.3}>Help others save money</Text>
       </LinearGradient>
 
       <ScrollView
@@ -171,7 +171,7 @@ export default function PostScreen() {
       >
         {/* Code first — most important */}
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: visibleError("code") ? colors.destructive : colors.border }]}>
-          <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>Referral Code</Text>
+          <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]} maxFontSizeMultiplier={1.0}>Referral Code</Text>
           <TextInput
             style={[styles.codeField, { color: colors.primary, borderBottomColor: visibleError("code") ? colors.destructive : colors.border }]}
             value={code}
@@ -181,11 +181,12 @@ export default function PostScreen() {
             placeholderTextColor={colors.border}
             autoCapitalize="characters"
             maxLength={CODE_MAX}
+            maxFontSizeMultiplier={1.3}
           />
           {visibleError("code") !== "" ? (
             <InlineError message={visibleError("code")} color={colors.destructive} />
           ) : (
-            <Text style={[styles.fieldHint, { color: colors.mutedForeground }]}>
+            <Text style={[styles.fieldHint, { color: colors.mutedForeground }]} maxFontSizeMultiplier={1.3}>
               The actual code people will claim · max {CODE_MAX} characters
             </Text>
           )}
@@ -194,7 +195,7 @@ export default function PostScreen() {
         {/* Title & description */}
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <View style={styles.fieldGroup}>
-            <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>Title</Text>
+            <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]} maxFontSizeMultiplier={1.0}>Title</Text>
             <TextInput
               style={[styles.field, { color: colors.foreground, borderBottomColor: visibleError("title") ? colors.destructive : colors.border }]}
               value={title}
@@ -210,7 +211,7 @@ export default function PostScreen() {
           </View>
           <View style={[styles.fieldDivider, { backgroundColor: colors.muted }]} />
           <View style={styles.fieldGroup}>
-            <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>Description</Text>
+            <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]} maxFontSizeMultiplier={1.0}>Description</Text>
             <TextInput
               style={[styles.textareaField, { color: colors.foreground }]}
               value={description}
@@ -231,7 +232,7 @@ export default function PostScreen() {
 
         {/* Category grid */}
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: visibleError("category") ? colors.destructive : colors.border }]}>
-          <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>Category</Text>
+          <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]} maxFontSizeMultiplier={1.0}>Category</Text>
           <View style={styles.catGrid}>
             {CATEGORIES.map(({ id, icon }) => {
               const isActive = category === id;
@@ -252,7 +253,7 @@ export default function PostScreen() {
                   <View style={[styles.catTileIcon, { backgroundColor: isActive ? catColor + "30" : colors.background }]}>
                     <Feather name={icon} size={16} color={isActive ? catColor : colors.mutedForeground} />
                   </View>
-                  <Text style={[styles.catTileText, { color: isActive ? catColor : colors.mutedForeground, fontFamily: isActive ? "Inter_600SemiBold" : "Inter_400Regular" }]}>
+                  <Text style={[styles.catTileText, { color: isActive ? catColor : colors.mutedForeground, fontFamily: isActive ? "Inter_600SemiBold" : "Inter_400Regular" }]} maxFontSizeMultiplier={1.0}>
                     {id.charAt(0).toUpperCase() + id.slice(1)}
                   </Text>
                 </Pressable>
@@ -266,7 +267,7 @@ export default function PostScreen() {
 
         {/* Max claims stepper */}
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: visibleError("maxClaims") ? colors.destructive : colors.border }]}>
-          <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>Max Claims</Text>
+          <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]} maxFontSizeMultiplier={1.0}>Max Claims</Text>
           {/* Dev-only: hidden input so E2E tests can set an out-of-range value to trigger validation */}
           {isE2EBypass && (
             <TextInput
@@ -288,7 +289,7 @@ export default function PostScreen() {
             >
               <Feather name="minus" size={16} color={colors.foreground} />
             </Pressable>
-            <Text style={[styles.stepValue, { color: colors.foreground }]}>{maxClaims}</Text>
+            <Text style={[styles.stepValue, { color: colors.foreground }]} maxFontSizeMultiplier={1.3}>{maxClaims}</Text>
             <Pressable
               onPress={() => { setMaxClaims((v) => Math.min(CLAIMS_MAX, v + 1)); touch("maxClaims"); }}
               style={[styles.stepBtn, { backgroundColor: colors.muted }]}
@@ -296,7 +297,7 @@ export default function PostScreen() {
             >
               <Feather name="plus" size={16} color={colors.foreground} />
             </Pressable>
-            <Text style={[styles.stepHint, { color: colors.mutedForeground }]}>
+            <Text style={[styles.stepHint, { color: colors.mutedForeground }]} maxFontSizeMultiplier={1.3}>
               people can claim · max {CLAIMS_MAX}
             </Text>
           </View>
@@ -308,7 +309,7 @@ export default function PostScreen() {
         {serverError !== "" && (
           <View style={[styles.errorBox, { backgroundColor: colors.destructive + "15" }]}>
             <Feather name="alert-circle" size={14} color={colors.destructive} />
-            <Text style={[styles.errorText, { color: colors.destructive }]}>{serverError}</Text>
+            <Text style={[styles.errorText, { color: colors.destructive }]} maxFontSizeMultiplier={1.3}>{serverError}</Text>
           </View>
         )}
 
@@ -328,7 +329,7 @@ export default function PostScreen() {
             : (
               <>
                 <Feather name="send" size={16} color="#FFFFFF" />
-                <Text style={styles.submitText}>Post Code</Text>
+                <Text style={styles.submitText} maxFontSizeMultiplier={1.0}>Post Code</Text>
               </>
             )}
         </Pressable>
@@ -341,7 +342,7 @@ function InlineError({ message, color }: { message: string; color: string }) {
   return (
     <View style={styles.inlineErrorRow}>
       <Feather name="alert-circle" size={12} color={color} />
-      <Text style={[styles.inlineErrorText, { color }]}>{message}</Text>
+      <Text style={[styles.inlineErrorText, { color }]} maxFontSizeMultiplier={1.3}>{message}</Text>
     </View>
   );
 }

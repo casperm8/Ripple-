@@ -92,39 +92,39 @@ export function CodeCard({ code, onClaim, onDelete, claimLoading, deleteLoading,
       <View style={styles.topRow}>
         <View style={[styles.catPill, { backgroundColor: catColor + "18" }]}>
           <View style={[styles.catDot, { backgroundColor: catColor }]} />
-          <Text style={[styles.catLabel, { color: catColor }]}>{fmt(code.category)}</Text>
+          <Text style={[styles.catLabel, { color: catColor }]} maxFontSizeMultiplier={1.0}>{fmt(code.category)}</Text>
         </View>
 
         <View style={styles.topRight}>
           {!isFull && !code.isExpired && (
             <View style={[styles.slotPill, { backgroundColor: colors.muted }]}>
-              <Text style={[styles.slotText, { color: colors.mutedForeground }]}>
+              <Text style={[styles.slotText, { color: colors.mutedForeground }]} maxFontSizeMultiplier={1.0}>
                 {slotsLeft} left
               </Text>
             </View>
           )}
           {(isFull || code.isExpired) && (
             <View style={[styles.slotPill, { backgroundColor: colors.destructive + "18" }]}>
-              <Text style={[styles.slotText, { color: colors.destructive }]}>
+              <Text style={[styles.slotText, { color: colors.destructive }]} maxFontSizeMultiplier={1.0}>
                 {code.isExpired ? "Expired" : "Full"}
               </Text>
             </View>
           )}
           {code.isMine && (
             <View style={[styles.minePill, { backgroundColor: colors.secondary }]}>
-              <Text style={[styles.mineText, { color: colors.primary }]}>Mine</Text>
+              <Text style={[styles.mineText, { color: colors.primary }]} maxFontSizeMultiplier={1.0}>Mine</Text>
             </View>
           )}
         </View>
       </View>
 
       {/* Title */}
-      <Text style={[styles.title, { color: colors.foreground }]} numberOfLines={1}>
+      <Text style={[styles.title, { color: colors.foreground }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
         {code.title}
       </Text>
 
       {/* Description */}
-      <Text style={[styles.desc, { color: colors.mutedForeground }]} numberOfLines={2}>
+      <Text style={[styles.desc, { color: colors.mutedForeground }]} numberOfLines={2} maxFontSizeMultiplier={1.3}>
         {code.description}
       </Text>
 
@@ -132,7 +132,7 @@ export function CodeCard({ code, onClaim, onDelete, claimLoading, deleteLoading,
       {revealedCode && (
         <View style={[styles.revealBox, { backgroundColor: catColor + "12", borderRadius: colors.radius - 4 }]}>
           <Feather name="tag" size={13} color={catColor} />
-          <Text style={[styles.revealCode, { color: catColor }]}>{revealedCode}</Text>
+          <Text style={[styles.revealCode, { color: catColor }]} maxFontSizeMultiplier={1.3}>{revealedCode}</Text>
         </View>
       )}
 
@@ -150,15 +150,15 @@ export function CodeCard({ code, onClaim, onDelete, claimLoading, deleteLoading,
       <View style={styles.footer}>
         <View style={styles.meta}>
           <View style={[styles.avatarSmall, { backgroundColor: catColor + "22" }]}>
-            <Text style={[styles.avatarInitial, { color: catColor }]}>
+            <Text style={[styles.avatarInitial, { color: catColor }]} maxFontSizeMultiplier={1.0}>
               {code.posterName.charAt(0).toUpperCase()}
             </Text>
           </View>
-          <Text style={[styles.metaName, { color: colors.mutedForeground }]} numberOfLines={1}>
+          <Text style={[styles.metaName, { color: colors.mutedForeground }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
             {code.posterName}
           </Text>
-          <Text style={[styles.metaDot, { color: colors.border }]}>·</Text>
-          <Text style={[styles.metaDate, { color: colors.mutedForeground }]}>
+          <Text style={[styles.metaDot, { color: colors.border }]} maxFontSizeMultiplier={1.0}>·</Text>
+          <Text style={[styles.metaDate, { color: colors.mutedForeground }]} maxFontSizeMultiplier={1.3}>
             {fmtDate(code.createdAt)}
           </Text>
         </View>
@@ -192,7 +192,7 @@ export function CodeCard({ code, onClaim, onDelete, claimLoading, deleteLoading,
                 <Text style={[
                   styles.claimText,
                   { color: claimed ? colors.success : unavailable ? colors.mutedForeground : colors.primaryForeground },
-                ]}>
+                ]} maxFontSizeMultiplier={1.0}>
                   {claimed ? "Claimed ✓" : isFull ? "Full" : code.isExpired ? "Expired" : "Get Code"}
                 </Text>
               )}
