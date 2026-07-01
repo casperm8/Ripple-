@@ -142,7 +142,7 @@ export default function ActivityScreen() {
           renderItem={({ item }) => {
             const catColor = CATEGORY_COLORS[item.category?.toLowerCase()] ?? "#64748B";
             return (
-              <View style={[styles.claimCard, { backgroundColor: colors.card, borderLeftColor: catColor }]}>
+              <View style={[styles.claimCard, { backgroundColor: colors.card, borderLeftColor: catColor, shadowColor: colors.border }]}>
                 <View style={styles.claimTop}>
                   <View style={[styles.claimCatPill, { backgroundColor: catColor + "18" }]}>
                     <View style={[styles.claimCatDot, { backgroundColor: catColor }]} />
@@ -197,7 +197,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderLeftWidth: 3,
     gap: 10,
-    shadowColor: "#1E1B4B",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 8,

@@ -87,7 +87,7 @@ export function CodeCard({ code, onClaim, onDelete, claimLoading, deleteLoading,
   };
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.card, borderRadius: colors.radius, borderLeftColor: catColor }]}>
+    <View style={[styles.card, { backgroundColor: colors.card, borderRadius: colors.radius, borderLeftColor: catColor, shadowColor: colors.border }]}>
       {/* Top row */}
       <View style={styles.topRow}>
         <View style={[styles.catPill, { backgroundColor: catColor + "18" }]}>
@@ -210,7 +210,6 @@ const styles = StyleSheet.create({
     padding: 15,
     borderLeftWidth: 3,
     gap: 8,
-    shadowColor: "#1E1B4B",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 8,
