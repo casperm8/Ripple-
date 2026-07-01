@@ -22,7 +22,7 @@ export function EmptyState({ icon, title, description, accent }: Props) {
           <Feather name={icon} size={26} color={color} />
         </View>
       </View>
-      <Text style={[styles.title, { color: colors.foreground }]}>{title}</Text>
+      <Text style={[styles.title, { color: colors.foreground }]} maxFontSizeMultiplier={1.4}>{title}</Text>
       <Text style={[styles.desc, { color: colors.mutedForeground }]}>{description}</Text>
     </View>
   );
