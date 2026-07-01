@@ -93,7 +93,13 @@ export default function ProfileScreen() {
     }
   };
 
-  if (!isSignedIn) {
+  // In development, EXPO_PUBLIC_E2E_TEST=1 allows Playwright to reach the
+  // authenticated content without real Clerk auth (used only by the automated
+  // e2e screenshot suite). The __DEV__ guard prevents this bypass from ever
+  // activating in a production build even if the env var were set accidentally.
+  const isE2EBypass = __DEV__ && process.env.EXPO_PUBLIC_E2E_TEST === "1";
+
+  if (!isSignedIn && !isE2EBypass) {
     return (
       <View style={[styles.gate, { backgroundColor: colors.background }]}>
         <LinearGradient colors={["#0369A1", "#0284C7"]} style={[styles.gateGrad, { paddingTop: topPad + 20 }]}>
