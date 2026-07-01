@@ -266,4 +266,39 @@ test.describe("Clerk appearance config — sign-up page", () => {
     // Tailwind shadow-lg produces a multi-value box-shadow; it must not be "none"
     expect(shadow, "cardBox box-shadow should not be 'none'").not.toBe("none");
   });
+
+  test("primary action button colour matches colorPrimary (#0EA5E9)", async ({ page }) => {
+    /**
+     * clerkAppearance.variables.colorPrimary is set to "#0EA5E9" (sky-500).
+     * Clerk uses this to tint the primary action button on the sign-up form.
+     * The sign-up step may render the button under a different data-localization-key
+     * than the sign-in form (e.g. "signUp.start.action__signUp" vs "formButtonPrimary"),
+     * so we try the generic key first and fall back to any <button type="submit">
+     * inside the Clerk card before giving up.
+     *
+     * Changing clerkAppearance.variables.colorPrimary without updating this assertion
+     * will make the regression visible.
+     */
+    const btnBg = await page.evaluate(() => {
+      // Try the generic Clerk primary-button key used across all form steps
+      let btn = document.querySelector<HTMLElement>(
+        'button[data-localization-key="formButtonPrimary"]',
+      );
+      // Fall back to any submit button rendered inside the Clerk card wrapper
+      if (!btn) {
+        btn = document.querySelector<HTMLElement>(
+          '[class*="cl-card"] button[type="submit"], [class*="cl-cardBox"] button[type="submit"]',
+        );
+      }
+      if (!btn) return "";
+      return window.getComputedStyle(btn).backgroundColor;
+    });
+
+    // #0EA5E9 → rgb(14, 165, 233)
+    expect(
+      btnBg,
+      "Clerk primary button background on /sign-up should be sky-blue #0EA5E9 (rgb 14 165 233). " +
+        "If this fails, clerkAppearance.variables.colorPrimary was changed.",
+    ).toContain("14, 165, 233");
+  });
 });
